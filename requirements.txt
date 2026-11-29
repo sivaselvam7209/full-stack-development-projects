@@ -1,0 +1,26 @@
+# Python 3.12+ (required by Django 6)
+
+# Django site
+Django==6.1
+djangorestframework==3.18.0
+drf-yasg==1.21.15
+channels==4.3.2
+daphne==4.2.1
+celery==5.6.3
+python-dotenv==1.2.1
+google-generativeai==0.8.6
+reportlab==4.1.0
+pillow==12.3.0
+
+# Companion FastAPI service (fast_api/)
+fastapi==0.133.0
+uvicorn==0.41.0
+pydantic==2.12.5
+python-multipart==0.0.20
+python-jose==3.5.0
+passlib==1.7.4
+
+# Optional: Redis for multi-process WebSockets and real Celery workers
+# (also set REDIS_URL in auth_project/.env)
+# channels-redis
+# redis
