@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f1f17;
+    color: #e0e0e0;
+    text-align: center;
+    margin: 0;
+    padding: 40px;
+  }
+
+  h2 {
+    color: #00ffaa;
+    text-shadow: 0 0 15px #00ffaa;
+    margin-bottom: 25px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    animation: glow 2s infinite alternate;
+  }
+
+  @keyframes glow {
+    0% { text-shadow: 0 0 10px #00ffaa, 0 0 20px #00ffaa; }
+    50% { text-shadow: 0 0 25px #00ffcc, 0 0 40px #00ffcc; }
+    100% { text-shadow: 0 0 10px #00ffaa, 0 0 20px #00ffaa; }
+  }
+
+  table {
+    margin: 0 auto;
+    border-collapse: collapse;
+    width: 90%;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    box-shadow: 0 0 25px rgba(0,255,120,0.25);
+    overflow: hidden;
+    animation: fadeIn 1s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  th, td {
+    padding: 12px 15px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  th {
+    background: #002d10;
+    color: #00ffaa;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  tr:hover {
+    background: rgba(0,255,100,0.08);
+    transform: scale(1.01);
+    transition: 0.3s;
+  }
+
+  /* 🔹 Buttons */
+  .btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 4px;
+    display: inline-block;
+    transition: all 0.3s ease;
+  }
+
+  .btn-warning {
+    background-color: #ffc107;
+    color: #000;
+    box-shadow: 0 0 15px #ffdd55;
+    animation: pulse 2s infinite;
+  }
+
+  .btn-secondary {
+    background-color: #00cc66;
+    box-shadow: 0 0 15px #00ff88;
+    animation: pulse-green 2s infinite;
+  }
+
+  .btn-info {
+    background-color: #0088ff;
+    box-shadow: 0 0 15px #00aaff;
+  }
+
+  .btn:hover {
+    transform: scale(1.08);
+    filter: brightness(1.2);
+  }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 10px #ffdd55; }
+    50% { box-shadow: 0 0 25px #fff178; }
+    100% { box-shadow: 0 0 10px #ffdd55; }
+  }
+
+  @keyframes pulse-green {
+    0% { box-shadow: 0 0 10px #00ff88; }
+    50% { box-shadow: 0 0 25px #00ffaa; }
+    100% { box-shadow: 0 0 10px #00ff88; }
+  }
+
+  .back-btn {
+    margin-bottom: 25px;
+    display: inline-block;
+    padding: 10px 20px;
+    background: linear-gradient(90deg, #00ffaa, #00c66f);
+    color: #000;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0,255,120,0.4);
+    transition: 0.3s;
+    animation: pulseBtn 2s infinite;
+  }
+
+  .back-btn:hover {
+    transform: scale(1.08);
+    filter: brightness(1.2);
+  }
+
+  @keyframes pulseBtn {
+    0% { box-shadow: 0 0 10px #00ffaa; }
+    50% { box-shadow: 0 0 25px #00ffcc; }
+    100% { box-shadow: 0 0 10px #00ffaa; }
+  }
+</style>
+
+<h2>👥 Manage Editors & Roles</h2>
+
+<a href="{% url 'admin_dashboard' %}" class="back-btn">🏠 Back to Dashboard</a>
+
+<table>
+  <tr>
+    <th>👤 Username</th>
+    <th>🏷️ Role</th>
+    <th>⚙️ Actions</th>
+  </tr>
+
+  {% for u in users %}
+  <tr>
+    <td>{{ u.username }}</td>
+    <td>
+      {% if u.is_superuser %}
+        <span style="color:gold;">👑 Admin</span>
+      {% elif u.editor_profile %}
+        <span style="color:#00ffaa;">✏️ Editor</span>
+      {% else %}
+        <span style="color:#ccc;">👤 Viewer</span>
+      {% endif %}
+    </td>
+    <td>
+      {% if not u.is_superuser and not u.editor_profile %}
+        <a href="{% url 'make_editor' u.id %}" class="btn btn-warning">⭐ Make Editor</a>
+      {% elif u.editor_profile %}
+        <a href="{% url 'remove_editor' u.id %}" class="btn btn-secondary">❌ Remove Editor</a>
+        <a href="{% url 'manage_editor_access' u.editor_profile.id %}" class="btn btn-info">⚙️ Manage Access</a>
+      {% endif %}
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="3" style="color:#ccc;">No users found.</td></tr>
+  {% endfor %}
+</table>
+
+{% endblock %}

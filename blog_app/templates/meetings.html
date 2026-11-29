@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Meetings</title>
+</head>
+<body>
+    <h1>Upcoming Meetings</h1>
+    <ul>
+        {% for meeting in meetings %}
+        <li>
+            <strong>{{ meeting.title }}</strong><br>
+            📅 {{ meeting.date }} | ⏰ {{ meeting.start_time }} - {{ meeting.end_time }} ({{ meeting.timezone }})<br>
+            🔗 <a href="{{ meeting.meet_link }}" target="_blank">Join Meeting</a><br>
+            ☎ {{ meeting.phone_number }} | PIN: {{ meeting.pin }}
+        </li>
+        {% empty %}
+        <p>No meetings scheduled.</p>
+        {% endfor %}
+    </ul>
+</body>
+</html>

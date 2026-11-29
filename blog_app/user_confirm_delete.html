@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  body {
+      background: #0b0b0b;
+      color: #e0e0e0;
+      font-family: "Segoe UI", sans-serif;
+      text-align: center;
+      padding: 50px;
+  }
+
+  .delete-box {
+      background: linear-gradient(135deg, #1a1a1a, #002200);
+      border-radius: 15px;
+      padding: 40px;
+      box-shadow: 0 0 25px rgba(255, 0, 0, 0.3);
+      display: inline-block;
+      max-width: 600px;
+  }
+
+  h2 {
+      color: #ff4444;
+      text-shadow: 0 0 10px #ff7777;
+      animation: glow 2s infinite alternate;
+  }
+
+  @keyframes glow {
+    0% { text-shadow: 0 0 10px #ff7777, 0 0 20px #ff4444; }
+    50% { text-shadow: 0 0 20px #ff9999, 0 0 40px #ff5555; }
+    100% { text-shadow: 0 0 10px #ff7777, 0 0 20px #ff4444; }
+  }
+
+  .btn {
+      padding: 10px 25px;
+      margin: 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+  }
+
+  .btn-danger {
+      background: #ff3333;
+      color: white;
+      box-shadow: 0 0 15px #ff5555;
+  }
+
+  .btn-secondary {
+      background: #00cc66;
+      color: white;
+      box-shadow: 0 0 15px #00ff88;
+  }
+
+  .btn:hover {
+      transform: scale(1.05);
+  }
+</style>
+
+<div class="delete-box">
+  <h2>⚠️ Confirm Delete User</h2>
+  <p>Are you sure you want to permanently delete the user <b style="color:#00ff88;">{{ user_obj.username }}</b> and all related data?</p>
+
+  <form method="POST">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, Delete</button>
+      <a href="{% url 'admin_manage_users' %}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+
+{% endblock %}

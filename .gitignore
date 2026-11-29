@@ -221,3 +221,27 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ------------------------------------------------------------
+# auth_project specific
+# ------------------------------------------------------------
+# Secrets: copy auth_project/.env.example to auth_project/.env
+.env.*
+!.env.example
+
+# Local databases (contain user accounts and personal data)
+*.sqlite3
+*.sqlite3-*
+*.db
+
+# User uploads and collected static files
+media/
+staticfiles/
+
+# Editor / tooling
+.vscode/
+.idea/
+
+# Stray empty files
+/1
+/python

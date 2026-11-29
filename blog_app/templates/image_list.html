@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Gallery{% endblock %}
+
+{% block content %}
+<h2>🖼️ Gallery</h2>
+
+<ul style="list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 20px;">
+    {% for image in images %}
+        <li style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; text-align: center; width: 200px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+            <img src="{{ image.image.url }}" width="180" style="border-radius: 6px; display:block; margin:auto;">
+            <p style="margin-top: 8px; color:#b6fcb6; font-weight:bold;">{{ image.title }}</p>
+
+            <!-- Styled View Button -->
+            <a href="{% url 'image_detail' image.pk %}" class="btn view-btn">🔍 View</a>
+        </li>
+    {% empty %}
+        <p>No images uploaded yet.</p>
+    {% endfor %}
+</ul>
+
+<div style="margin-top: 20px;">
+    <a href="{% url 'image_upload' %}" class="btn upload-btn">⬆️ Upload New Image</a>
+    <a href="{% url 'profile' %}" class="btn back-btn">⬅️ Back to Main</a>
+</div>
+{% endblock %}

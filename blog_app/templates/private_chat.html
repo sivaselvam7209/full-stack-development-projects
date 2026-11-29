@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Private Chat</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #001f3f 0%, #003366 100%);
+  color: #e0e0e0;
+  overflow: hidden;
+}
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.header {
+  background: rgba(0, 150, 255, 0.2);
+  color: #80dfff;
+  text-align: center;
+  padding: 15px;
+  font-weight: bold;
+  font-size: 1.2em;
+  text-shadow: 0 0 8px #00aaff;
+  border-bottom: 1px solid rgba(0, 200, 255, 0.3);
+}
+.messages {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+.message {
+  max-width: 70%;
+  margin: 10px 0;
+  padding: 12px 18px;
+  border-radius: 20px;
+  font-size: 1em;
+  line-height: 1.4em;
+  animation: fadeIn 0.4s;
+}
+.message.sent {
+  background: linear-gradient(135deg, #0099ff, #33ccff);
+  color: #fff;
+  align-self: flex-end;
+  border-bottom-right-radius: 0;
+}
+.message.received {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(0, 150, 255, 0.3);
+  align-self: flex-start;
+  border-bottom-left-radius: 0;
+}
+.timestamp {
+  text-align: right;
+  font-size: 0.8em;
+  color: #aaa;
+}
+.input-area {
+  display: flex;
+  padding: 15px;
+  background: rgba(0,0,0,0.4);
+  border-top: 1px solid rgba(0, 150, 255, 0.3);
+}
+.input-area input {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 25px;
+  background: rgba(255,255,255,0.1);
+  color: white;
+  outline: none;
+}
+.input-area button {
+  margin-left: 10px;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #00ccff, #0066ff);
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.input-area button:hover {
+  box-shadow: 0 0 15px rgba(0,150,255,0.7);
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+<div class="chat-container">
+  <div class="header">💬 Private Chat: {{ room_name }}</div>
+  <div class="messages" id="chat-box">
+    {% for msg in messages %}
+      <div class="message {% if msg.user == request.user %}sent{% else %}received{% endif %}">
+        <strong>{{ msg.user.username }}</strong><br>
+        {{ msg.message }}
+        <div class="timestamp">{{ msg.timestamp|date:"d M, H:i" }}</div>
+      </div>
+    {% empty %}
+      <p style="text-align:center;color:#aaa;">No messages yet.</p>
+    {% endfor %}
+  </div>
+  <div class="input-area">
+    <input type="text" id="messageInput" placeholder="Type a message...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+function sendMessage() {
+  const input = document.getElementById('messageInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  fetch("{% url 'send_message' %}", {
+    method: "POST",
+    headers: { "X-CSRFToken": "{{ csrf_token }}" },
+    body: new URLSearchParams({ message: msg }),
+  }).then(() => location.reload());
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  body {
+      background: #0b0b0b;
+      color: #e0e0e0;
+      font-family: "Segoe UI", sans-serif;
+      text-align: center;
+      padding: 60px;
+      animation: fadeIn 1.2s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+  }
+
+  .delete-box {
+      background: linear-gradient(135deg, #1a1a1a, #002200);
+      border-radius: 20px;
+      padding: 45px 60px;
+      box-shadow: 0 0 25px rgba(255, 0, 0, 0.3);
+      display: inline-block;
+      max-width: 600px;
+      margin-top: 60px;
+      transition: 0.4s ease;
+  }
+
+  .delete-box:hover {
+      box-shadow: 0 0 35px rgba(255, 80, 80, 0.5);
+      transform: scale(1.02);
+  }
+
+  h2 {
+      color: #ff4444;
+      text-shadow: 0 0 10px #ff7777, 0 0 20px #ff3333;
+      margin-bottom: 20px;
+      animation: glow 2s infinite alternate;
+  }
+
+  @keyframes glow {
+      0% { text-shadow: 0 0 10px #ff7777, 0 0 20px #ff3333; }
+      50% { text-shadow: 0 0 20px #ffaaaa, 0 0 40px #ff5555; }
+      100% { text-shadow: 0 0 10px #ff7777, 0 0 20px #ff3333; }
+  }
+
+  p {
+      font-size: 17px;
+      color: #d0d0d0;
+      margin-bottom: 30px;
+  }
+
+  .btn {
+      padding: 12px 30px;
+      margin: 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      transition: 0.3s;
+      border: none;
+      cursor: pointer;
+  }
+
+  .btn-danger {
+      background: #ff3333;
+      color: white;
+      box-shadow: 0 0 15px #ff5555;
+  }
+
+  .btn-secondary {
+      background: #00cc66;
+      color: white;
+      box-shadow: 0 0 15px #00ff88;
+  }
+
+  .btn:hover {
+      transform: scale(1.08);
+      filter: brightness(1.2);
+  }
+</style>
+
+<div class="delete-box">
+  <h2>⚠️ Confirm Delete Comment</h2>
+  <p>Are you sure you want to permanently delete this comment?</p>
+
+  <form method="POST">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">🗑️ Yes, Delete</button>
+
+      {% if comment.post %}
+        <a href="{% url 'post_detail' comment.post.id %}" class="btn btn-secondary">⬅️ Cancel</a>
+      {% else %}
+        <a href="{% url 'home' %}" class="btn btn-secondary">⬅️ Cancel</a>
+      {% endif %}
+  </form>
+</div>
+{% endblock %}

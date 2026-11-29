@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="text-center mt-5">
+    <h2>🚫 Daily Post Limit Reached</h2>
+    <p>You’ve used your full {{ limit }} posts/day for the {{ plan.name }} plan.</p>
+    <a href="{% url 'plans' %}" class="btn btn-success mt-3">Upgrade Plan</a>
+</div>
+{% endblock %}

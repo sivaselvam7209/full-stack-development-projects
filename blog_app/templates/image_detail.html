@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}{{ image.title }}{% endblock %}
+
+{% block content %}
+<div class="gallery-detail-page" style="max-width: 900px; margin:auto;">
+
+    <h2 style="text-align:center; margin-bottom:15px;">{{ image.title }}</h2>
+
+    <!-- Show full image -->
+    <div style="margin: 20px 0; text-align: center;">
+        <img src="{{ image.image.url }}" alt="{{ image.title }}" 
+             style="max-width: 80%; height: auto; border-radius: 8px; box-shadow: 0 6px 15px rgba(0,0,0,0.4);">
+    </div>
+
+    <p style="text-align:center; color:#bbb;">
+        Uploaded by <b>{{ image.uploaded_by.user.username }}</b> 
+        on {{ image.uploaded_at|date:"M d, Y, h:i a" }}
+    </p>
+
+    {% if request.user == image.uploaded_by.user %}
+        <p style="text-align:center;">
+            <a href="{% url 'image_update' image.pk %}" class="btn edit-btn">✏️ Edit</a>
+            <a href="{% url 'image_delete' image.pk %}" class="btn delete-btn">🗑️ Delete</a>
+        </p>
+    {% endif %}
+
+    <!-- ✅ Navigation Buttons -->
+    <div style="text-align:center; margin:20px 0;">
+        {% if prev_image %}
+            <a href="{% url 'image_detail' prev_image.pk %}" 
+               style="background:#444; color:white; padding:6px 12px; border-radius:6px; 
+                      text-decoration:none; margin:0 5px;">⬅ Prev</a>
+        {% endif %}
+
+        <a href="{% url 'image_list' %}" 
+           style="background:#28a745; color:white; padding:6px 12px; border-radius:6px; 
+                  text-decoration:none; margin:0 5px;">⬅ Back to Gallery</a>
+
+        {% if next_image %}
+            <a href="{% url 'image_detail' next_image.pk %}" 
+               style="background:#444; color:white; padding:6px 12px; border-radius:6px; 
+                      text-decoration:none; margin:0 5px;">Next ➡</a>
+        {% endif %}
+    </div>
+</div>
+
+<hr>
+
+<!-- ✅ Comments Section -->
+<h2>Comments</h2>
+<ul>
+  {% for comment in comments %}
+    <li style="margin-bottom:15px;">
+      <b>{{ comment.author.username }}</b>: {{ comment.content }}
+      <small>({{ comment.created_at }})</small>
+
+      {% if comment.comment_image %}
+        <div>
+          <img src="{{ comment.comment_image.url }}" width="120" style="border-radius:5px; margin-top:5px;">
+        </div>
+      {% endif %}
+
+      <!-- Edit/Delete for top-level -->
+      {% if comment.author == user %}
+        <a href="{% url 'comment_update' comment.id %}">✏️ Edit</a>
+        <a href="{% url 'comment_delete' comment.id %}">🗑️ Delete</a>
+      {% endif %}
+
+      <!-- ✅ Reply form -->
+      <form method="post" enctype="multipart/form-data" style="margin-top:5px;">
+        {% csrf_token %}
+        <input type="hidden" name="parent_id" value="{{ comment.id }}">
+        <input type="text" name="content" placeholder="Reply..." style="width:150px; font-size:12px;">
+        <input type="file" name="comment_image" style="font-size:12px;">
+        <button type="submit" style="font-size:12px;">Reply</button>
+      </form>
+
+      <!-- ✅ Replies -->
+      {% for reply in comment.replies.all %}
+        <ul style="margin-left:25px; font-size:90%;">
+          <li>
+            <b>{{ reply.author.username }}</b>: {{ reply.content }}
+            <small>({{ reply.created_at }})</small>
+
+            {% if reply.comment_image %}
+              <div>
+                <img src="{{ reply.comment_image.url }}" width="100" style="border-radius:5px; margin-top:5px;">
+              </div>
+            {% endif %}
+
+            <!-- ✅ Edit/Delete for replies -->
+            {% if reply.author == user %}
+              <a href="{% url 'comment_update' reply.id %}">✏️ Edit</a>
+              <a href="{% url 'comment_delete' reply.id %}">🗑️ Delete</a>
+            {% endif %}
+          </li>
+        </ul>
+      {% endfor %}
+    </li>
+  {% empty %}
+    <li>No comments yet.</li>
+  {% endfor %}
+</ul>
+
+<hr>
+<h3>Add a Comment</h3>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Post Comment</button>
+</form>
+{% endblock %}

@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<style>
+  .post-detail-page {
+    background: linear-gradient(135deg, #0b2010, #001a00);
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0 0 25px rgba(0,255,120,0.25);
+    animation: fadeIn 0.8s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h2 {
+    color: #00ff88;
+    text-shadow: 0 0 12px #00ffaa;
+  }
+
+  .btn-warning, .btn-danger, .btn-glow {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    margin: 5px;
+    transition: 0.3s;
+  }
+
+  .btn-warning {
+    background-color: #00ffaa;
+    color: #000;
+    box-shadow: 0 0 10px rgba(0,255,120,0.4);
+  }
+
+  .btn-warning:hover {
+    transform: scale(1.1);
+    filter: brightness(1.2);
+  }
+
+  .btn-danger {
+    background-color: #ff4d4d;
+    color: white;
+    box-shadow: 0 0 10px rgba(255,50,50,0.4);
+  }
+
+  .btn-glow {
+    background: linear-gradient(90deg, #00ff99, #00b894);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(0,255,150,0.6);
+  }
+
+  .btn-glow:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 30px rgba(0,255,180,0.7);
+  }
+
+  .post-images img {
+    border-radius: 10px;
+    margin: 10px;
+    transition: transform 0.4s;
+  }
+
+  .post-images img:hover {
+    transform: scale(1.05);
+  }
+
+  ul { list-style: none; padding: 0; }
+  li { margin-bottom: 15px; }
+
+  .comment-box {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 10px 15px;
+    margin-bottom: 15px;
+    transition: 0.3s;
+  }
+
+  .comment-box:hover {
+    background: rgba(0,255,120,0.08);
+    box-shadow: 0 0 12px rgba(0,255,100,0.25);
+  }
+</style>
+
+<div class="post-detail-page">
+  <h2>{{ post.title }}</h2>
+  <p>{{ post.content }}</p>
+  <p><em>By {{ post.author.user.username }} on {{ post.created_at|date:"M d, Y, h:i a" }}</em></p>
+
+  {% if post.updated_at %}
+    <p><small><em>Last updated: {{ post.updated_at|date:"M d, Y, h:i a" }}</em></small></p>
+  {% endif %}
+
+  <!-- 🖼️ Post Images -->
+  {% if post.images.all %}
+  <h3>🖼️ Images</h3>
+  <div class="post-images">
+    {% for image in post.images.all %}
+      <div>
+        <p><strong>{{ image.title }}</strong></p>
+        <img src="{{ image.image.url }}" width="250">
+      </div>
+    {% empty %}
+      <p>No images uploaded for this post.</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- 🛡️ RBAC Buttons -->
+  <div>
+    {% if request.user.is_superuser %}
+      <a href="{% url 'post_update' post.id %}" class="btn-warning">✏️ Edit</a>
+      <a href="{% url 'post_delete' post.id %}" class="btn-danger">🗑️ Delete</a>
+
+    {% elif request.user.is_authenticated and request.user.editor_profile %}
+      {% if 'post_edit' in editor_permissions %}
+        <a href="{% url 'post_update' post.id %}" class="btn-warning">✏️ Edit</a>
+      {% endif %}
+
+    {% elif request.user == post.author.user %}
+      <a href="{% url 'post_update' post.id %}" class="btn-warning">✏️ Edit (Own)</a>
+    {% endif %}
+  </div>
+
+  <!-- ⬅ Back -->
+  <p style="margin-top:20px;">
+    <a href="{% url 'post_list' %}" class="btn-glow">⬅ Back to Posts</a>
+  </p>
+</div>
+
+<hr>
+
+<!-- 👍 Like Post -->
+<button id="like-post-btn" data-post-id="{{ post.id }}" class="btn-glow">
+  👍 Like (<span id="post-likes-count">{{ post.likes.count }}</span>)
+</button>
+
+<hr>
+
+<!-- 💬 Comments -->
+<h2>Comments</h2>
+<ul>
+  {% for comment in comments %}
+  <li class="comment-box">
+    <b>{{ comment.author.username }}</b>: {{ comment.content }}
+    <small>({{ comment.created_at|date:"M d, Y, h:i a" }})</small>
+
+    {% if comment.comment_image %}
+      <div>
+        <img src="{{ comment.comment_image.url }}" width="120" style="border-radius:5px;">
+      </div>
+    {% endif %}
+
+    <!-- 🔒 RBAC Comment Buttons -->
+    {% if request.user.is_superuser %}
+      <a href="{% url 'comment_update' comment.id %}" class="btn-warning">✏️ Edit</a>
+      <a href="{% url 'comment_delete' comment.id %}" class="btn-danger">🗑️ Delete</a>
+
+    {% elif request.user.is_authenticated and request.user.editor_profile %}
+      {% if 'comment_edit' in editor_permissions %}
+        <a href="{% url 'comment_update' comment.id %}" class="btn-warning">✏️ Edit</a>
+      {% endif %}
+
+    {% elif comment.author == request.user %}
+      <a href="{% url 'comment_update' comment.id %}" class="btn-warning">✏️ Edit (Own)</a>
+    {% endif %}
+
+    <!-- ❤️ Like Comment -->
+    <button class="like-comment-btn btn-glow" data-comment-id="{{ comment.id }}">
+      ❤️ Like (<span id="comment-likes-{{ comment.id }}">{{ comment.likes.count }}</span>)
+    </button>
+
+    <!-- 💬 Reply -->
+    <form method="post" enctype="multipart/form-data" style="margin-top:5px;">
+      {% csrf_token %}
+      <input type="hidden" name="parent_id" value="{{ comment.id }}">
+      <input type="text" name="content" placeholder="Reply..." style="width:150px; font-size:12px;">
+      <input type="file" name="comment_image" style="font-size:12px;">
+      <button type="submit" class="btn-warning" style="font-size:12px;">Reply</button>
+    </form>
+
+    <!-- 🔁 Replies -->
+    {% for reply in comment.replies.all %}
+    <ul style="margin-left:25px;">
+      <li>
+        <b>{{ reply.author.username }}</b>: {{ reply.content }}
+        <small>({{ reply.created_at|date:"M d, Y, h:i a" }})</small>
+
+        {% if reply.comment_image %}
+          <div><img src="{{ reply.comment_image.url }}" width="100" style="border-radius:5px;"></div>
+        {% endif %}
+
+        {% if request.user.is_superuser %}
+          <a href="{% url 'comment_update' reply.id %}" class="btn-warning">✏️ Edit</a>
+          <a href="{% url 'comment_delete' reply.id %}" class="btn-danger">🗑️ Delete</a>
+
+        {% elif request.user.is_authenticated and request.user.editor_profile %}
+          {% if 'comment_edit' in editor_permissions %}
+            <a href="{% url 'comment_update' reply.id %}" class="btn-warning">✏️ Edit</a>
+          {% endif %}
+
+        {% elif reply.author == request.user %}
+          <a href="{% url 'comment_update' reply.id %}" class="btn-warning">✏️ Edit (Own)</a>
+        {% endif %}
+      </li>
+    </ul>
+    {% endfor %}
+  </li>
+  {% empty %}
+  <li>No comments yet.</li>
+  {% endfor %}
+</ul>
+
+<hr>
+
+<!-- ✍️ Add Comment -->
+<h3>Add a Comment</h3>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn-glow">💬 Post Comment</button>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const csrfToken = "{{ csrf_token }}";
+
+  // --- Like Post ---
+  const postLikeBtn = document.getElementById("like-post-btn");
+  if (postLikeBtn) {
+    postLikeBtn.addEventListener("click", function() {
+      const postId = this.dataset.postId;
+      fetch(`/posts/${postId}/like/`, {
+        method: "POST",
+        headers: { "X-CSRFToken": csrfToken }
+      })
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById("post-likes-count").textContent = data.likes_count;
+      });
+    });
+  }
+
+  // --- Like Comments ---
+  document.querySelectorAll(".like-comment-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+      const commentId = this.dataset.commentId;
+      fetch(`/comments/${commentId}/like/`, {
+        method: "POST",
+        headers: { "X-CSRFToken": csrfToken }
+      })
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById(`comment-likes-${commentId}`).textContent = data.likes_count;
+      });
+    });
+  });
+});
+</script>
+{% endblock %}

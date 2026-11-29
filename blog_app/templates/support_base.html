@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>🆘 Support Chat</title>
+<style>
+body { font-family: Segoe UI, sans-serif; background:#0a0a0a; color:#eee; }
+.chat { width:70%; margin:auto; background:#111; padding:20px; border-radius:10px; margin-top:50px; }
+.msg { margin:6px 0; padding:8px 12px; border-radius:8px; }
+.sent { background:#00ffaa; color:#000; text-align:right; }
+.recv { background:#333; color:#fff; }
+</style>
+</head>
+<body>
+<div class="chat">
+<h2>{% if user_role == 'admin' %}🧑‍💻 Admin Support Panel{% else %}🆘 Support Chat{% endif %}</h2>
+<div id="log" style="height:400px; overflow-y:auto; background:#000; padding:10px; border-radius:8px;"></div>
+<form onsubmit="sendMessage(event)">
+  {% csrf_token %}
+  <input id="msg" type="text" placeholder="Type message..." style="width:80%;">
+  <button>Send</button>
+</form>
+</div>
+<script>
+const ws = new WebSocket(
+  `${location.protocol === "https:" ? "wss://" : "ws://"}${location.host}/ws/support/`
+);
+ws.onmessage = (e)=>{
+  const d = JSON.parse(e.data);
+  const div = document.createElement("div");
+  div.className = d.is_admin ? "msg recv" : "msg sent";
+  div.textContent = `${d.username}: ${d.message}`;
+  document.getElementById("log").appendChild(div);
+};
+function sendMessage(e){
+  e.preventDefault();
+  const i=document.getElementById("msg");
+  if(i.value.trim()){
+    ws.send(JSON.stringify({message:i.value}));
+    i.value="";
+  }
+}
+</script>
+</body>
+</html>

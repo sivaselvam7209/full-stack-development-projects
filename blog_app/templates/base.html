@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}My Blog{% endblock %}</title>
+
+  <style>
+    /* ===== General Layout ===== */
+    body {
+      background: #0f1f17;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #e0e0e0;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ===== Navbar ===== */
+    nav {
+      background: linear-gradient(135deg, #145a32, #198754);
+      padding: 15px;
+      text-align: right;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      margin-left: 15px;
+      font-weight: bold;
+      transition: color 0.3s ease, transform 0.2s ease;
+    }
+
+    nav a:hover {
+      color: #90ee90;
+      transform: scale(1.05);
+    }
+
+    /* ===== Container ===== */
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 20px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    /* ===== Messages ===== */
+    #msg-box {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #28a745, #218838);
+      color: white;
+      padding: 12px 25px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      font-weight: bold;
+      text-align: center;
+      animation: fadeIn 0.5s, slideDown 0.5s;
+      z-index: 2000;
+    }
+
+    /* ===== Dynamic Message Colors ===== */
+    .msg-success { background: linear-gradient(135deg, #28a745, #218838); }
+    .msg-error { background: linear-gradient(135deg, #dc3545, #b02a37); }
+    .msg-info { background: linear-gradient(135deg, #0dcaf0, #0b5ed7); }
+    .msg-warning { background: linear-gradient(135deg, #ffc107, #ff9800); color: #111; }
+
+    /* ===== Neon Links ===== */
+    a {
+      color: #7cfca0;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    a:hover {
+      color: #00ffaa;
+      text-shadow: 0 0 8px #00ff80;
+    }
+
+    /* ===== Section Titles ===== */
+    .section-title {
+      font-size: 1.4em;
+      color: #9aff9a;
+      text-shadow: 0 0 10px #00ff99;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== Buttons ===== */
+    .btn-glow {
+      background: linear-gradient(90deg, #198754, #28a745);
+      color: #fff;
+      font-weight: bold;
+      padding: 10px 18px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,255,100,0.4);
+      display: inline-block;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn-glow:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(0,255,150,0.6);
+    }
+
+    /* ===== Edit/Delete Buttons ===== */
+    .btn-warning {
+      background-color: #00ffaa;
+      color: #000;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-warning:hover {
+      background-color: #00cc88;
+      transform: scale(1.05);
+    }
+
+    .btn-danger {
+      background-color: #ff5555;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      color: #fff;
+      transition: all 0.3s ease;
+    }
+
+    .btn-danger:hover {
+      background-color: #cc0000;
+      transform: scale(1.05);
+    }
+
+    /* ===== Dashboard Buttons ===== */
+    .dashboard-btn {
+      font-weight: bold;
+      padding: 10px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #fff;
+      animation: glowPulse 2s infinite alternate, bounce 3s infinite ease-in-out;
+    }
+
+    /* Admin dashboard (green glow) */
+    .dashboard-admin {
+      background: linear-gradient(90deg, #00b894, #00ff99);
+      box-shadow: 0 0 20px rgba(0,255,100,0.6);
+    }
+
+    /* Editor dashboard (blue glow) */
+    .dashboard-editor {
+      background: linear-gradient(90deg, #0077ff, #00ccff);
+      box-shadow: 0 0 20px rgba(0,170,255,0.6);
+    }
+
+    .dashboard-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 35px rgba(0,255,150,0.8);
+    }
+
+    /* ===== Animations ===== */
+    @keyframes glowPulse {
+      0% { box-shadow: 0 0 10px #00ff99; }
+      100% { box-shadow: 0 0 25px #00ffaa; }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideDown { from { transform: translate(-50%, -20px); } to { transform: translate(-50%, 0); } }
+  </style>
+</head>
+
+<body>
+  <!-- ===== Navbar ===== -->
+  <nav>
+    <a href="{% url 'home' %}">🏠 Home</a>
+    <a href="{% url 'post_list' %}">📝 Posts</a>
+    <a href="{% url 'image_list' %}">🖼️ Gallery</a>
+    <a href="{% url 'profile' %}">👤 Profile</a>
+
+    {% if request.user.is_authenticated %}
+        {% if request.user.is_superuser %}
+            <a href="{% url 'admin_dashboard' %}" class="dashboard-btn dashboard-admin">👑 Admin Dashboard</a>
+        {% elif request.user.editor_profile %}
+            <a href="{% url 'editor_dashboard' %}" class="dashboard-btn dashboard-editor">✏️ Editor Dashboard</a>
+        {% endif %}
+        <a href="{% url 'logout' %}">🚪 Logout</a>
+    {% else %}
+        <a href="{% url 'login' %}">🔑 Login</a>
+        <a href="{% url 'signup' %}">🆕 Signup</a>
+    {% endif %}
+  </nav>
+
+  <!-- ===== Django Messages ===== -->
+  {% if messages %}
+    {% for message in messages %}
+      {% if message.tags == 'error' %}
+        <div id="msg-box" class="msg-error">{{ message }}</div>
+      {% elif message.tags == 'warning' %}
+        <div id="msg-box" class="msg-warning">{{ message }}</div>
+      {% elif message.tags == 'info' %}
+        <div id="msg-box" class="msg-info">{{ message }}</div>
+      {% else %}
+        <div id="msg-box" class="msg-success">{{ message }}</div>
+      {% endif %}
+    {% endfor %}
+    <script>
+      // Auto-hide message after 3 seconds
+      setTimeout(() => {
+        const box = document.getElementById("msg-box");
+        if (box) box.style.display = "none";
+      }, 3000);
+    </script>
+  {% endif %}
+
+  <!-- ===== Page Content ===== -->
+  <div class="container">
+    {% block content %}
+    <!-- Content injected here -->
+    {% endblock %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  body {
+      background: #060606;
+      color: #e0e0e0;
+      font-family: "Segoe UI", sans-serif;
+  }
+
+  .container {
+      max-width: 1100px;
+      margin: 60px auto;
+      background: linear-gradient(135deg, #0b2010, #001a00);
+      border-radius: 25px;
+      padding: 40px;
+      box-shadow: 0 0 40px rgba(0,255,120,0.25);
+      animation: fadeIn 1.2s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+  }
+
+  h2 {
+      text-align: center;
+      color: #00ff88;
+      font-weight: 700;
+      font-size: 28px;
+      text-shadow: 0 0 15px #00ffaa, 0 0 30px #00ffaa;
+      margin-bottom: 30px;
+      animation: glow 2s infinite alternate;
+  }
+
+  @keyframes glow {
+      0% { text-shadow: 0 0 15px #00ff88, 0 0 25px #00ff88; }
+      50% { text-shadow: 0 0 25px #00ffaa, 0 0 50px #00ffaa; }
+      100% { text-shadow: 0 0 15px #00ff88, 0 0 25px #00ff88; }
+  }
+
+  table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.05);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 0 15px rgba(0,255,100,0.2);
+  }
+
+  thead {
+      background: linear-gradient(90deg, #002d10, #003d15);
+  }
+
+  th {
+      color: #00ff88;
+      padding: 14px;
+      font-size: 15px;
+      text-align: center;
+  }
+
+  td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 15px;
+  }
+
+  tr:hover {
+      background: rgba(0,255,100,0.08);
+      transform: scale(1.02);
+      box-shadow: 0 0 20px rgba(0,255,100,0.2);
+  }
+
+  /* --- BUTTONS --- */
+  .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 14px;
+      margin: 3px;
+      display: inline-block;
+      font-weight: 600;
+      transition: 0.3s;
+  }
+
+  .btn-success { background-color: #00c66f; color: white; box-shadow: 0 0 12px #00ff88; }
+  .btn-danger { background-color: #d62828; color: white; box-shadow: 0 0 12px #ff3c3c; }
+  .btn-warning { background-color: #ffc107; color: #000; box-shadow: 0 0 15px #ffdd55; animation: pulse 2s infinite; }
+  .btn-secondary { background-color: #00cc66; color: white; box-shadow: 0 0 15px #00ff88; animation: pulse-green 2s infinite; }
+  .btn-info { background-color: #0088ff; color: white; box-shadow: 0 0 15px #00aaff; animation: pulseBlue 2.5s infinite; }
+
+  @keyframes pulse {
+      0% { box-shadow: 0 0 10px #ffdd55; }
+      50% { box-shadow: 0 0 25px #fff178; transform: scale(1.05); }
+      100% { box-shadow: 0 0 10px #ffdd55; }
+  }
+
+  @keyframes pulse-green {
+      0% { box-shadow: 0 0 10px #00ff88; }
+      50% { box-shadow: 0 0 25px #00ffaa; transform: scale(1.05); }
+      100% { box-shadow: 0 0 10px #00ff88; }
+  }
+
+  @keyframes pulseBlue {
+      0% { box-shadow: 0 0 10px #00aaff; }
+      50% { box-shadow: 0 0 25px #33ccff; transform: scale(1.05); }
+      100% { box-shadow: 0 0 10px #00aaff; }
+  }
+
+  /* --- ROLE BADGES --- */
+  .role-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+  }
+
+  .admin-role { color: gold; background: rgba(255, 215, 0, 0.1); box-shadow: 0 0 10px gold; }
+  .editor-role { color: #00ffaa; background: rgba(0,255,170,0.1); box-shadow: 0 0 10px #00ffaa; }
+  .viewer-role { color: #999; background: rgba(255,255,255,0.05); box-shadow: 0 0 8px rgba(255,255,255,0.1); }
+
+  .table-container { overflow-x: auto; }
+</style>
+
+<div class="container">
+  <h2>👑 Admin Control Panel — Manage Users</h2>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>👤 Username</th>
+          <th>📧 Email</th>
+          <th>🏷️ Role</th>
+          <th>📰 Posts</th>
+          <th>💬 Comments</th>
+          <th>⚙️ Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.username }}</td>
+          <td>{{ u.email }}</td>
+
+          <td>
+            {% if u.is_superuser %}
+              <span class="role-badge admin-role">👑 Admin</span>
+            {% elif u.editor_profile %}
+              <span class="role-badge editor-role">✏️ Editor</span>
+            {% else %}
+              <span class="role-badge viewer-role">👤 Viewer</span>
+            {% endif %}
+          </td>
+
+          <td>{{ u.post_set.count }}</td>
+          <td>{{ u.comment_set.count }}</td>
+
+          <td>
+            <a href="{% url 'admin_user_detail' u.id %}" class="btn btn-success">🔍 View</a>
+            <a href="{% url 'admin_user_delete' u.id %}" class="btn btn-danger">🗑️ Delete</a>
+
+            {% if u.is_superuser %}
+              <span class="text-muted">—</span>
+            {% elif u.editor_profile %}
+              <a href="{% url 'remove_editor' u.id %}" class="btn btn-secondary">❌ Remove Editor</a>
+              <a href="{% url 'manage_editor_access' u.editor_profile.id %}" class="btn btn-info">⚙️ Manage Access</a>
+            {% else %}
+              <a href="{% url 'make_editor' u.id %}" class="btn btn-warning">⭐ Make Editor</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

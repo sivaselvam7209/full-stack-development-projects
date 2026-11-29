@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}🏠 Home{% endblock %}
+
+{% block content %}
+  <h2 style="text-align:center; color:#00ff99;">🏠 Welcome to Stackly Blog Platform</h2>
+  <hr class="section-line">
+
+  <div style="text-align:center; margin-top:20px;">
+      <p>Hello, <strong>{{ request.user.username }}</strong>!</p>
+      <p>You're now logged in and can explore posts, gallery, and subscriptions.</p>
+      <a href="{% url 'post_list' %}" class="btn-glow">📝 View Posts</a>
+      <a href="{% url 'image_list' %}" class="btn-glow">🖼️ Gallery</a>
+      <a href="{% url 'profile' %}" class="btn-glow">👤 My Profile</a>
+  </div>
+{% endblock %}

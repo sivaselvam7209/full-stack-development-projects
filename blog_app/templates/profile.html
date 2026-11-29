@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>STACKLY | Profile & Live Notifications</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background: radial-gradient(circle at top left, #0a0a0a, #111 60%, #000);
+      color: #e0e0e0;
+      overflow-x: hidden;
+    }
+
+    /* 🌟 Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, #0f5132, #1c1c1c);
+      padding: 15px 50px;
+      box-shadow: 0 4px 10px rgba(0,255,100,0.25);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .navbar h1 {
+      color: #9aff9a;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px #00ff80;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .welcome {
+      font-size: 0.9em;
+      color: #b6fcb6;
+      font-weight: 500;
+    }
+    .navbar ul {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+      margin: 0;
+    }
+    .navbar ul li a {
+      text-decoration: none;
+      color: #b6fcb6;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    .navbar ul li a:hover {
+      color: #00ffaa;
+      text-shadow: 0 0 8px #00ff80;
+    }
+
+    /* 🔔 Notification Bell */
+    .notif-wrapper { position: relative; cursor: pointer; }
+    .notif-bell {
+      font-size: 1.4em; padding: 10px 16px; border-radius: 50px;
+      color: #000; background: linear-gradient(90deg, #00ff99, #00ccff);
+      box-shadow: 0 0 20px rgba(0,255,200,0.6);
+      border: none; font-weight: bold; transition: all 0.3s ease;
+    }
+    .notif-bell.connected { background: linear-gradient(90deg,#00ff99,#66ff66); animation: glowPulse 2s infinite; }
+    .notif-bell.disconnected { background: linear-gradient(90deg,#ff3333,#cc0000); }
+    .notif-bell:hover { transform: scale(1.1); }
+
+    .notif-count {
+      position: absolute; top: -8px; right: -10px;
+      background: #ff3d3d; color: white; font-size: 0.7em;
+      border-radius: 50%; padding: 3px 6px;
+      box-shadow: 0 0 8px rgba(255,50,50,0.7);
+    }
+
+    /* 💬 Support Chat Icon */
+    .support-icon {
+      margin-left: 10px;
+      font-size: 1.3em;
+      background: linear-gradient(90deg, #00ffaa, #00cc66);
+      border: none;
+      color: #000;
+      border-radius: 50%;
+      padding: 10px 12px;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(0,255,150,0.4);
+      transition: 0.3s ease;
+    }
+    .support-icon:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 20px rgba(0,255,150,0.6);
+    }
+
+    /* 🔽 Dropdown */
+    .notif-dropdown {
+      display: none; position: absolute; right: 0; top: 55px;
+      background: rgba(20, 20, 20, 0.98); border-radius: 15px;
+      width: 380px; box-shadow: 0 5px 25px rgba(0,255,100,0.25);
+      overflow: hidden; z-index: 5000; animation: fadeIn 0.3s ease;
+    }
+    .notif-dropdown.active { display: block; animation: fadeIn 0.3s ease; }
+    .notif-header {
+      background: linear-gradient(90deg,#00aa66,#007744);
+      color:#fff; font-weight:bold; text-align:center; padding:10px;
+    }
+    .notif-list { max-height:350px; overflow-y:auto; list-style:none; margin:0; padding:0; }
+    .notif-card {
+      background: rgba(255,255,255,0.05);
+      border-left: 5px solid #00ff99;
+      border-radius:10px; padding:12px 15px; margin:10px;
+      box-shadow:0 0 10px rgba(0,255,100,0.25); transition:0.3s;
+    }
+    .notif-card.read { border-left-color:#ffa500 !important; }
+    .notif-msg { color:#9aff9a; font-weight:600; }
+    .notif-time { font-size:0.85em; color:#aaa; margin-top:4px; }
+
+    /* Profile Layout */
+    .profile-section {
+      padding: 40px 60px;
+      background: linear-gradient(135deg, #1c1c1c 0%, #0f5132 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .profile-container {
+      flex-direction: column;
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(255,255,255,0.05);
+      padding: 25px 35px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    .profile-top {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+    .left { flex: 1; }
+    .right {
+      flex: 0.8;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    .profile-container h2 {
+      color: #b6fcb6;
+      margin-bottom: 20px;
+      text-shadow: 0 0 8px #00ff80;
+    }
+
+    form label { display:block; margin-top:8px; font-weight:600; }
+    input[type="text"], input[type="email"], input[type="file"] {
+      width: 95%;
+      padding: 6px;
+      border-radius: 6px;
+      border: none;
+      background: #222;
+      color: #eee;
+      margin-top: 4px;
+    }
+    .btn {
+      display: inline-block; padding: 10px 18px;
+      border-radius: 8px; border: none; cursor: pointer;
+      font-weight: bold; text-decoration: none;
+      margin: 5px 0; transition: all 0.3s ease;
+    }
+    .btn-success { background: linear-gradient(135deg,#198754,#28a745); color:#fff; }
+    .btn-outline { border:2px solid #0dcaf0; color:#0dcaf0; background:transparent; }
+    .btn-upload { background: linear-gradient(135deg,#00ccff,#0066ff); color:#fff; }
+    .btn-view { background: linear-gradient(135deg,#00ffaa,#00cc66); color:#000; }
+    .btn-danger { background: linear-gradient(135deg,#ff4d4d,#b30000); color:#fff; }
+
+    .profile-pic {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 3px solid #00ff99;
+      object-fit: cover;
+      margin-bottom: 10px;
+      box-shadow: 0 0 15px rgba(0,255,100,0.3);
+    }
+
+    .account-section {
+      background: rgba(255,255,255,0.04);
+      border-radius: 10px;
+      padding: 20px 30px;
+      margin-top: 30px;
+      box-shadow: 0 0 10px rgba(0,255,150,0.3);
+    }
+    .account-section h3 {
+      color:#00ffaa;
+      margin-bottom:10px;
+      border-bottom:1px solid rgba(255,255,255,0.15);
+      padding-bottom:8px;
+    }
+    .account-section .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    /* 🤖 AI Chat Animated Button */
+    .ai-chat-btn {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 12px 25px;
+      background: linear-gradient(135deg, #00ccff, #0077ff);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 16px;
+      text-decoration: none;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,200,255,0.6);
+      background-size: 200% auto;
+      animation: gradientShift 3s linear infinite;
+      transition: all 0.3s ease;
+    }
+    .ai-chat-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(0,255,255,0.8);
+    }
+    .ai-chat-btn.disabled {
+      background: #555;
+      color: #bbb;
+      cursor: not-allowed;
+      box-shadow: none;
+      animation: none;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+    @keyframes glowPulse {
+      0% { box-shadow:0 0 5px #00ff88; }
+      50% { box-shadow:0 0 20px #00ff88; }
+      100% { box-shadow:0 0 5px #00ff88; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <div class="navbar">
+    <h1>STACKLY <span class="welcome">| Welcome, {{ user.username }} 👋</span></h1>
+    <ul>
+      <li><a href="{% url 'home' %}">🏠 Home</a></li>
+      <li><a href="{% url 'chat_view' %}">💬 Chat</a></li>
+      {% if user.is_superuser %}
+        <li><a href="{% url 'admin_dashboard' %}">🧠 Admin Dashboard</a></li>
+      {% elif user.editor_profile %}
+        <li><a href="{% url 'editor_dashboard' %}">🛠️ Editor Dashboard</a></li>
+      {% endif %}
+      <li><a href="{% url 'logout' %}">🚪 Logout</a></li>
+    </ul>
+
+    <!-- 🔔 Notifications -->
+    <div class="notif-wrapper" id="notif-wrapper">
+      <button id="notif-bell" class="notif-bell disconnected">🔔</button>
+      <span id="notif-count" class="notif-count">0</span>
+      {% if user.is_superuser %}
+        <button id="support-chat-icon" class="support-icon" title="Support Chat">💬</button>
+      {% endif %}
+      <div id="notif-dropdown" class="notif-dropdown">
+        <div class="notif-header">🔔 Live Notifications</div>
+        <div class="notif-list" id="notif-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Section -->
+  <div class="profile-section">
+    <div class="profile-container">
+      <div class="profile-top">
+        <!-- Left -->
+        <div class="left">
+          <h2>👤 User Profile</h2>
+
+          {% if profile.image %}
+            <img src="{{ profile.image.url }}" alt="Profile Picture" class="profile-pic">
+          {% else %}
+            <img src="/media/default.png" alt="Profile Picture" class="profile-pic">
+          {% endif %}
+
+          <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label>First name:</label><input type="text" name="first_name" value="{{ user.first_name }}">
+            <label>Last name:</label><input type="text" name="last_name" value="{{ user.last_name }}">
+            <label>Phone:</label><input type="text" name="phone" value="{{ profile.phone }}">
+            <label>Nickname:</label><input type="text" name="nickname" value="{{ profile.nickname }}">
+            <label>Email:</label><input type="email" name="email" value="{{ user.email }}">
+            <label>Image:</label><input type="file" name="image" accept="image/*">
+            <button type="submit" class="btn btn-success">Update Profile</button>
+          </form>
+        </div>
+
+        <!-- Right -->
+        <div class="right">
+          <h2>📁 Actions</h2>
+          <a href="{% url 'post_create' %}" class="btn btn-outline">📝 Create Post</a>
+          <a href="{% url 'image_upload' %}" class="btn btn-upload">📸 Upload Image</a>
+          <a href="{% url 'post_list' %}" class="btn btn-view">📄 View Posts</a>
+          <a href="{% url 'image_list' %}" class="btn btn-view">🖼️ View Gallery</a>
+
+          <!-- 🆘 Support -->
+          {% if request.user.is_superuser %}
+            <a href="{% url 'admin_support_chat' %}" class="support-glow"
+               style="display:inline-block;padding:10px 20px;margin-top:10px;
+                      background:linear-gradient(135deg,#00ff88,#007744);
+                      color:#000;border-radius:8px;font-weight:bold;
+                      text-decoration:none;box-shadow:0 0 10px rgba(0,255,150,0.7);">
+              🛡️ Support Panel
+            </a>
+          {% else %}
+            <a href="{% url 'support_chat' %}" class="support-glow"
+               style="display:inline-block;padding:10px 20px;margin-top:10px;
+                      background:linear-gradient(135deg,#00ff88,#007744);
+                      color:#000;border-radius:8px;font-weight:bold;
+                      text-decoration:none;box-shadow:0 0 10px rgba(0,255,150,0.7);">
+              💬 Support Chat
+            </a>
+
+            <!-- 🤖 AI Chat Assistant -->
+            {% if ai_control.ai_enabled and settings.auto_response_enabled %}
+              <a href="{% url 'ai_chat_view' %}" class="ai-chat-btn">🤖 AI Chat Assistant</a>
+            {% else %}
+              <button class="ai-chat-btn disabled" disabled title="AI Disabled by Admin">🚫 AI Disabled</button>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+      <!-- Account Section -->
+      <div class="account-section">
+        <h3>⚙️ Account Options</h3>
+        <div class="options">
+          <a href="{% url 'subscription_plans' %}" class="btn btn-outline">💎 View Plans</a>
+          <a href="{% url 'billing_history' %}" class="btn btn-view">📄 Billing History</a>
+          <a href="{% url 'cancel_subscription' %}" class="btn btn-danger">❌ Cancel Subscription</a>
+          <a href="{% url 'change_password' %}" class="btn btn-success">🔑 Change Password</a>
+          <a href="{% url 'chat_view' %}" class="btn btn-upload">💬 Open Chat</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+      const cookies = document.cookie.split(";");
+      for (let cookie of cookies) {
+        cookie = cookie.trim();
+        if (cookie.startsWith(name + "=")) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    const notifWrapper = document.getElementById("notif-wrapper");
+    const notifDropdown = document.getElementById("notif-dropdown");
+    const notifList = document.getElementById("notif-list");
+    const notifCount = document.getElementById("notif-count");
+    const bell = document.getElementById("notif-bell");
+
+    async function loadSavedNotifications() {
+      try {
+        const res = await fetch("/get-notifications/");
+        const data = await res.json();
+        notifList.innerHTML = "";
+        notifCount.innerText = data.unread_count || 0;
+        data.notifications.forEach(n => {
+          const div = document.createElement("div");
+          div.className = "notif-card";
+          if (n.is_read) div.classList.add("read");
+          div.style.borderLeftColor = n.is_read ? "#ffa500" : "#00ff99";
+          div.innerHTML = `<div class="notif-msg">📩 ${n.message}</div>
+                           <div class="notif-time">${n.timestamp}</div>`;
+          notifList.appendChild(div);
+        });
+      } catch (err) { console.error("❌ Error loading notifications:", err); }
+    }
+
+    notifWrapper.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      notifDropdown.classList.toggle("active");
+      if (notifDropdown.classList.contains("active")) {
+        try {
+          const res = await fetch("/mark-notifications-read/", {
+            method: "POST",
+            headers: { "X-CSRFToken": getCookie("csrftoken") },
+          });
+          const data = await res.json();
+          if (data.status === "ok") {
+            notifCount.innerText = "0";
+            notifList.querySelectorAll(".notif-card").forEach(c => {
+              c.classList.add("read");
+              c.style.borderLeftColor = "#ffa500";
+            });
+            setTimeout(() => notifList.innerHTML = "", 3000);
+          }
+        } catch (err) { console.error("❌ Error marking read:", err); }
+      }
+    });
+    function initNotifSocket() {
+      const userId = "{{ user.id }}";
+      const protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
+      const notifUrl = protocol + window.location.host + `/ws/notifications/${userId}/`;
+
+      console.log("🔌 Connecting to:", notifUrl);
+      const ws = new WebSocket(notifUrl);
+
+      ws.onopen = () => {
+        bell.classList.replace("disconnected", "connected");
+        loadSavedNotifications();
+      };
+
+      ws.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        if (data.message) {
+          const card = document.createElement("div");
+          card.classList.add("notif-card");
+          card.style.borderLeftColor = "#00ff99";
+          card.innerHTML = `<div class="notif-msg">📩 ${data.message}</div>
+                            <div class="notif-time">${data.timestamp || new Date().toLocaleTimeString()}</div>`;
+          notifList.prepend(card);
+          notifCount.innerText = (parseInt(notifCount.innerText) || 0) + 1;
+          card.style.transition = "background 1s ease";
+          card.style.background = "rgba(0,255,100,0.1)";
+          setTimeout(() => card.style.background = "transparent", 1500);
+        }
+      };
+
+      ws.onclose = () => {
+        bell.classList.replace("connected", "disconnected");
+        setTimeout(initNotifSocket, 5000);
+      };
+    }
+
+    initNotifSocket();
+
+    // 💬 Admin Support Icon
+    const supportIcon = document.getElementById("support-chat-icon");
+    if (supportIcon) {
+      supportIcon.addEventListener("click", () => {
+        window.location.href = "/support/admin/";
+      });
+    }
+  });
+</script>
+</body>
+</html>

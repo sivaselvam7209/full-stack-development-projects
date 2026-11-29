@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}Subscription Plans{% endblock %}
+{% block content %}
+
+<style>
+body {
+    background: radial-gradient(circle at top, #0f1a17, #0a1410);
+    color: #e0e0e0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* 🌟 Main Container */
+.plans-section {
+    max-width: 1100px;
+    margin: 50px auto;
+    padding: 40px 50px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+    text-align: center;
+    animation: fadeIn 1.2s ease-in-out;
+}
+
+/* 🖋️ Section Headings */
+.section-post {
+    color: #9aff9a;
+    text-shadow: 0 0 15px #00ff99;
+    font-size: 2em;
+    margin: 40px 0 30px;
+}
+
+.section-video {
+    color: #7ee7ff;
+    text-shadow: 0 0 15px #00d0ff;
+    font-size: 2em;
+    margin: 40px 0 30px;
+}
+
+/* 🧱 Grid Layout */
+.plans-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+/* 💳 Cards */
+.plan-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid transparent;
+    border-radius: 15px;
+    padding: 30px 20px;
+    color: #e0e0e0;
+    box-shadow: 0 0 20px rgba(0, 255, 100, 0.12);
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    animation: slideUp 1s ease-out forwards;
+}
+.plan-card:hover {
+    transform: translateY(-8px) scale(1.04);
+    border-color: #28a745;
+    box-shadow: 0 0 30px rgba(0, 255, 100, 0.3);
+}
+
+/* 🧾 Text */
+.plan-card h3 {
+    color: #b6fcb6;
+    margin-bottom: 10px;
+    font-size: 1.4em;
+}
+.plan-card p {
+    margin: 5px 0;
+    font-size: 1em;
+    color: #b8d8b8;
+}
+
+/* 🟢 Subscribe Button */
+.btn-subscribe {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #198754, #2ecc71);
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0,255,100,0.25);
+    border: none;
+}
+.btn-subscribe:hover {
+    background: linear-gradient(90deg, #28a745, #45d07f);
+    transform: scale(1.08);
+    box-shadow: 0 0 20px rgba(0,255,100,0.5);
+}
+
+/* 🌟 Featured Plan */
+.plan-featured {
+    border: 2px solid gold;
+    box-shadow: 0 0 25px rgba(255,215,0,0.4);
+}
+.plan-featured::after {
+    content: "⭐ Best Value";
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: gold;
+    color: #111;
+    padding: 3px 8px;
+    font-size: 0.8em;
+    border-radius: 5px;
+    font-weight: bold;
+    animation: pulseGold 2s infinite;
+}
+
+/* 🔶 Divider */
+hr.divider {
+    border: none;
+    border-top: 2px solid #198754;
+    margin: 60px 0;
+    box-shadow: 0 0 10px #00ff99;
+}
+
+/* ✨ Animations */
+@keyframes pulseGold {
+    0%,100% { box-shadow: 0 0 15px rgba(255,215,0,0.4); }
+    50% { box-shadow: 0 0 30px rgba(255,215,0,0.8); }
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+</style>
+
+<div class="plans-section">
+    {% include "plan_section.html" with section_title="Post Plans" section_class="section-post" icon="🖋️" plans=post_plans %}
+    <hr class="divider">
+    {% include "plan_section.html" with section_title="Video Plans" section_class="section-video" icon="🎥" plans=video_plans %}
+</div>
+
+{% endblock %}

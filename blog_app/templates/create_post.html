@@ -1,0 +1,25 @@
+{% if premium %}
+  <h2>Create Post (Premium User)</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="text" name="title" placeholder="Title" required><br>
+    <textarea name="content" placeholder="Write your content..." required></textarea><br>
+    <label>Upload Video:</label>
+    <input type="file" name="video" accept="video/*"><br>
+    <button type="submit">Post</button>
+  </form>
+{% else %}
+  <div style="border:2px solid #f39c12; padding:15px; border-radius:10px;">
+    <h3>🎬 Want to Upload Videos?</h3>
+    <p>Upgrade to <strong>Premium</strong> to unlock video uploads and exclusive features.</p>
+    <a href="{% url 'plans' %}" style="background:#27ae60;color:white;padding:10px 15px;text-decoration:none;border-radius:5px;">Upgrade Now</a>
+  </div>
+  {% if user.is_authenticated %}
+  {% if user.billing.filter(end_date__gte|date:"Y-m-d").exists %}
+    <span style="color: gold; font-weight: bold;">⭐ Premium</span>
+  {% else %}
+    <a href="{% url 'plans' %}" class="btn btn-outline-warning btn-sm">Upgrade</a>
+  {% endif %}
+{% endif %}
+
+{% endif %}

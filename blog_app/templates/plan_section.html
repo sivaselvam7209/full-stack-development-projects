@@ -1,0 +1,21 @@
+<h2 class="{{ section_class }}">{{ icon }} {{ section_title }}</h2>
+
+<div class="plans-grid">
+    {% for plan in plans %}
+    <div class="plan-card {% if 'premium' in plan.name|lower %}plan-featured{% endif %}">
+        <h3>{{ plan.name }}</h3>
+        <p><strong>Price:</strong> ₹{{ plan.price|floatformat:0 }}</p>
+        <p><strong>Duration:</strong> {{ plan.duration }} days</p>
+        <p><strong>Posts/Day:</strong>
+            {% if plan.post_limit_per_day == 0 %}
+                Unlimited
+            {% else %}
+                {{ plan.post_limit_per_day }}
+            {% endif %}
+        </p>
+        <a href="{% url 'subscribe' plan.id %}" class="btn-subscribe">✨ Subscribe</a>
+    </div>
+    {% empty %}
+        <p style="color:#ccc;">No {{ section_title }} Available</p>
+    {% endfor %}
+</div>

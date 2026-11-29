@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create / Edit Post{% endblock %}
+
+{% block content %}
+<div class="post-form-page" style="max-width:800px;margin:auto;background:#111;padding:20px;border-radius:12px;box-shadow:0 0 15px rgba(0,0,0,0.6);color:#eee;">
+    
+    <h2 style="color:#00ff99;">✍️ Create / Edit Post</h2>
+
+    <!-- 🔥 Post Limit Tracker for New Users -->
+    {% if is_new_user %}
+      <div style="background:#222;padding:15px;border-radius:10px;margin:15px 0;">
+        <p style="color:orange;font-weight:600;">⚠️ You are a new user – posting limits apply!</p>
+        {% if plan %}
+          {% if plan.post_limit_per_day == 0 %}
+            <p>Plan: <b style="color:#0f0;">{{ plan.name }}</b> — <span style="color:#0f0;">Unlimited posts/day</span></p>
+          {% else %}
+            <p>Plan: <b style="color:#0f0;">{{ plan.name }}</b> — Limit: {{ plan.post_limit_per_day }} posts/day</p>
+            {% if usage %}
+              <p>Used today: <b>{{ usage.posts_made }}</b> / {{ plan.post_limit_per_day }}</p>
+              <div style="background:#444;height:10px;border-radius:5px;overflow:hidden;margin-top:5px;">
+                <div style="background:#0f0;width:{{ usage.posts_made|divisibleby:plan.post_limit_per_day|yesno:'100,0' }}%;height:10px;"></div>
+              </div>
+            {% endif %}
+          {% endif %}
+        {% else %}
+          <p style="color:red;">❌ No active plan found. Please <a href="{% url 'plans' %}" style="color:#0af;">subscribe now</a>.</p>
+        {% endif %}
+      </div>
+    {% else %}
+      <div style="background:#222;padding:15px;border-radius:10px;margin:15px 0;color:#0f0;">
+        ✅ You are an existing user — you can post freely.
+      </div>
+    {% endif %}
+
+    <!-- 🧾 Post Creation Form -->
+    <form method="post" enctype="multipart/form-data" style="margin-top:20px;">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <h3 style="margin-top:20px;color:#00bfff;">📸 Upload Images</h3>
+        {{ formset.management_form }}
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+            {% for form in formset %}
+              <div style="background:#1a1a1a;padding:10px;border-radius:8px;">
+                {{ form.as_p }}
+              </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit" style="background:#00ff99;border:none;padding:10px 20px;margin-top:20px;border-radius:8px;color:#000;font-weight:bold;cursor:pointer;">💾 Save Post</button>
+    </form>
+
+</div>
+{% endblock %}

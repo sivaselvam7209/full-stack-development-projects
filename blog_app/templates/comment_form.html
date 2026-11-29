@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  body {
+    background: #0b0b0b;
+    color: #e0e0e0;
+    font-family: "Segoe UI", sans-serif;
+  }
+
+  .comment-edit-box {
+    background: linear-gradient(135deg, #0b2010, #001a00);
+    max-width: 700px;
+    margin: 60px auto;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 0 25px rgba(0,255,120,0.3);
+  }
+
+  h2 {
+    text-align: center;
+    color: #00ff88;
+    text-shadow: 0 0 10px #00ffaa;
+    margin-bottom: 30px;
+  }
+
+  input, textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.08);
+    color: #e0e0e0;
+    border: 1px solid rgba(0,255,100,0.2);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 15px;
+    text-decoration: none;
+    font-weight: 500;
+    margin: 8px;
+    transition: 0.3s;
+    cursor: pointer;
+  }
+
+  .btn-success { background: #00c66f; color: #fff; box-shadow: 0 0 10px #00ff88; }
+  .btn-warning { background: #ffc107; color: #000; box-shadow: 0 0 10px #ffe066; }
+  .btn-danger  { background: #dc3545; color: #fff; box-shadow: 0 0 10px #ff3c3c; }
+  .btn-secondary { background: #006633; color: #fff; box-shadow: 0 0 10px #00aa66; }
+
+  .btn:hover { transform: scale(1.05); filter: brightness(1.2); }
+</style>
+
+<div class="comment-edit-box">
+  <h2>
+    {% if form.instance.pk %}
+      ✏️ Edit Comment
+    {% else %}
+      💬 Add Comment
+    {% endif %}
+  </h2>
+
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div style="text-align:center;">
+      <button type="submit" class="btn btn-success">
+        {% if form.instance.pk %}💾 Update{% else %}➕ Add Comment{% endif %}
+      </button>
+
+      {% if form.instance.pk %}
+        <a href="{% url 'post_detail' comment.post.id %}" class="btn btn-secondary">⬅️ Cancel</a>
+      {% else %}
+        <a href="javascript:history.back()" class="btn btn-secondary">⬅️ Cancel</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if form.instance.pk %}
+  <div style="text-align:center; margin-top:20px;">
+      {% if user.is_superuser %}
+          <a href="{% url 'comment_delete' form.instance.pk %}" class="btn btn-danger">🗑️ Delete Comment</a>
+      {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

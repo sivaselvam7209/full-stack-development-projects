@@ -1,0 +1,5 @@
+<h2>Delete {{ image.title }}?</h2>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm Delete</button>
+</form>

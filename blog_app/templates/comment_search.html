@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Search Comments{% endblock %}
+
+{% block content %}
+<div style="max-width:800px; margin:auto; text-align:center;">
+
+    <h2 style="margin-bottom:15px;">🔍 Search Comments</h2>
+
+    <!-- Search form -->
+    <form method="get" action="{% url 'comment_search' %}" style="margin-bottom:20px;">
+        <input type="text" name="q" value="{{ query }}" 
+               placeholder="Search comments, posts, authors..."
+               style="padding:10px; width:60%; border-radius:6px; border:1px solid #666;">
+
+        <!-- 🚴 Bike Styled Button -->
+        <button type="submit" 
+            style="
+                position:relative;
+                padding:10px 20px 10px 45px;
+                border:none;
+                border-radius:8px;
+                background:#198754;
+                color:white;
+                font-weight:bold;
+                cursor:pointer;
+                display:inline-flex;
+                align-items:center;
+                gap:8px;
+            ">
+            <span class="bike" style="font-size:18px; display:inline-block; animation:ride 1.2s linear infinite;">
+                🚴
+            </span>
+            Search
+        </button>
+    </form>
+
+    <style>
+        @keyframes ride {
+            0%   { transform: translateX(-4px) rotate(0deg); }
+            50%  { transform: translateX(4px) rotate(5deg); }
+            100% { transform: translateX(-4px) rotate(0deg); }
+        }
+    </style>
+
+    {% if query %}
+        <h3>Results for "<em>{{ query }}</em>"</h3>
+        <ul style="list-style:none; padding:0; text-align:left;">
+            {% for comment in results %}
+                <li style="margin-bottom:15px; padding:10px; background:#1e2f1e; border-radius:8px; color:#fff;">
+                    <b>{{ comment.author.username }}</b> 
+                    
+                    {% if comment.post %}
+                        on <a href="{% url 'post_detail' comment.post.pk %}" style="color:#4db8ff;">
+                            {{ comment.post.title }}
+                        </a>
+                    {% elif comment.image %}
+                        on <a href="{% url 'image_detail' comment.image.pk %}" style="color:#4db8ff;">
+                            {{ comment.image.title }}
+                        </a>
+                    {% endif %}
+                    
+                    <br>
+                    {{ comment.content|truncatewords:20 }}
+                    <small style="display:block; color:#aaa;">({{ comment.created_at|date:"M d, Y, h:i a" }})</small>
+                </li>
+            {% empty %}
+                <p>No comments found.</p>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}

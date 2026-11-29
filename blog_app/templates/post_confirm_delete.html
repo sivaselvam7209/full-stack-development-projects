@@ -1,0 +1,106 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+    <title>Delete Post</title>
+</head>
+<body>
+    <h2>Delete Post</h2>
+    <p>Are you sure you want to delete "<strong>{{ post.title }}</strong>"?</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Yes, Delete</button>
+    </form>
+
+    <p><a href="{% url 'post_detail' post.pk %}">Cancel</a></p>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Confirm Delete - {{ post.title }}</title>
+  <style>
+    body {
+      background: #0f1f17;
+      color: #e0e0e0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      margin-top: 100px;
+    }
+
+    .box {
+      background: linear-gradient(135deg, #11261b, #173a29);
+      padding: 40px 60px;
+      display: inline-block;
+      border-radius: 12px;
+      box-shadow: 0 0 25px rgba(0, 255, 150, 0.2);
+      animation: fadeIn 0.7s ease-in-out;
+    }
+
+    h2 {
+      color: #00ffaa;
+      margin-bottom: 20px;
+      text-shadow: 0 0 8px #00ffaa;
+    }
+
+    p {
+      font-size: 1.1em;
+      margin-bottom: 30px;
+    }
+
+    button {
+      background: #00ffaa;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #000;
+      font-weight: bold;
+      font-size: 1em;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #00cc88;
+      transform: scale(1.05);
+    }
+
+    a.cancel {
+      display: inline-block;
+      margin-left: 15px;
+      color: #ff7777;
+      text-decoration: none;
+      font-weight: bold;
+      border: 1px solid #ff7777;
+      padding: 9px 20px;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+    }
+
+    a.cancel:hover {
+      background: #ff5555;
+      color: #000;
+      transform: scale(1.05);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>⚠️ Confirm Delete</h2>
+    <p>Are you sure you want to delete the post<br><strong>"{{ post.title }}"</strong>?</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit">Yes, Delete</button>
+      <a href="{% url 'post_detail' post.pk %}" class="cancel">Cancel</a>
+    </form>
+  </div>
+</body>
+</html>

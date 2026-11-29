@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🆘 Stackly Support</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: radial-gradient(circle at top left, #001a33, #000);
+  color: #e0e0e0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.chat-container {
+  width: 80%;
+  max-width: 900px;
+  background: linear-gradient(145deg, #001f3f, #000814);
+  border-radius: 15px;
+  box-shadow: 0 0 25px rgba(0,255,255,0.2);
+  padding: 20px 25px;
+  display: flex;
+  flex-direction: column;
+}
+
+h2 {
+  text-align: center;
+  color: #00ffaa;
+  margin-bottom: 10px;
+  text-shadow: 0 0 8px #00ffff;
+}
+
+.status {
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+.status span {
+  font-size: 14px;
+  font-weight: bold;
+}
+.online {
+  color: #00ff66;
+}
+.offline {
+  color: #ff3333;
+}
+
+#chatBox {
+  flex: 1;
+  background: #000;
+  border-radius: 10px;
+  padding: 15px;
+  overflow-y: auto;
+  height: 400px;
+}
+
+.msg {
+  margin: 10px 0;
+  padding: 10px 15px;
+  border-radius: 8px;
+  max-width: 70%;
+  word-wrap: break-word;
+}
+.user-msg {
+  background: linear-gradient(135deg, #00ffaa, #00cc66);
+  color: #000;
+  margin-left: auto;
+  text-align: right;
+}
+.admin-msg {
+  background: #111;
+  color: #fff;
+  margin-right: auto;
+}
+
+form {
+  display: flex;
+  margin-top: 15px;
+}
+input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  background: #111;
+  color: #fff;
+}
+button {
+  margin-left: 10px;
+  background: linear-gradient(90deg, #00ffaa, #00cc66);
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover {
+  transform: scale(1.05);
+}
+</style>
+</head>
+
+<body>
+<div class="chat-container">
+  <h2>🆘 Stackly Support</h2>
+  <div class="status">
+    <span id="adminStatus" class="offline">🔴 Admin Offline</span>
+  </div>
+
+  <div id="chatBox"></div>
+
+  <form onsubmit="sendMessage(event)">
+    <input id="msgInput" type="text" placeholder="Type your message..." autocomplete="off">
+    <button type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+const ws = new WebSocket(`${window.location.protocol === "https:" ? "wss://" : "ws://"}${window.location.host}/ws/support/`);
+const statusSpan = document.getElementById("adminStatus");
+
+ws.onopen = () => console.log("✅ Connected to support");
+
+ws.onmessage = (e) => {
+  const data = JSON.parse(e.data);
+  const box = document.getElementById("chatBox");
+
+  if (data.type === "admin_status") {
+    if (data.status) {
+      statusSpan.textContent = "🟢 Admin Active";
+      statusSpan.classList.remove("offline");
+      statusSpan.classList.add("online");
+    } else {
+      statusSpan.textContent = "🔴 Admin Offline";
+      statusSpan.classList.remove("online");
+      statusSpan.classList.add("offline");
+    }
+  }
+
+  if (data.type === "chat_message") {
+    const div = document.createElement("div");
+    div.className = "msg " + (data.is_admin ? "admin-msg" : "user-msg");
+    div.innerHTML = `<b>${data.sender}:</b> ${data.message}`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+};
+
+function sendMessage(e) {
+  e.preventDefault();
+  const msg = document.getElementById("msgInput").value.trim();
+  if (!msg) return;
+  ws.send(JSON.stringify({ message: msg }));
+  document.getElementById("msgInput").value = "";
+}
+</script>
+</body>
+</html>

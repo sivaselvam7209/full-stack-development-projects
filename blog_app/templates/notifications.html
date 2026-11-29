@@ -1,0 +1,19 @@
+<h2>🔔 Notifications</h2>
+
+<h3>🌍 Global Chat</h3>
+<ul>
+{% for n in global_notifs %}
+  <li><a href="/chat/global/">{{ n.message }}</a></li>
+{% empty %}
+  <li>No global chat notifications.</li>
+{% endfor %}
+</ul>
+
+<h3>💬 Private Chats</h3>
+<ul>
+{% for n in private_notifs %}
+  <li><a href="/chat/private/">{{ n.message }}</a></li>
+{% empty %}
+  <li>No private chat notifications.</li>
+{% endfor %}
+</ul>

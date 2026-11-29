@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  body {
+      font-family: "Segoe UI", sans-serif;
+      background: #0b0b0b;
+      color: #e0e0e0;
+      margin: 0;
+      padding: 0;
+  }
+
+  .dashboard-container {
+      max-width: 1200px;
+      margin: 40px auto;
+      background: linear-gradient(135deg, #0b2010, #001a00);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 0 40px rgba(0, 255, 120, 0.2);
+      animation: fadeIn 1s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 {
+      text-align: center;
+      color: #00ffb0;
+      text-shadow: 0 0 10px #00ff99;
+      margin-bottom: 20px;
+      font-size: 2rem;
+      animation: glow 2s infinite alternate;
+  }
+
+  h2.section-title {
+      color: #00ffb0;
+      font-size: 20px;
+      text-shadow: 0 0 8px #00ff88;
+      margin-top: 40px;
+      margin-bottom: 15px;
+      animation: glow 2s infinite alternate;
+  }
+
+  @keyframes glow {
+    0% { text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88; }
+    50% { text-shadow: 0 0 20px #00ffaa, 0 0 40px #00ffaa; }
+    100% { text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88; }
+  }
+
+  .btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: white;
+      transition: 0.3s ease;
+      font-size: 14px;
+      margin: 8px;
+      display: inline-block;
+      font-weight: 600;
+  }
+
+  .btn-success {
+      background-color: #00c66f;
+      box-shadow: 0 0 15px #00ff88;
+  }
+
+  .btn-info {
+      background-color: #0088ff;
+      box-shadow: 0 0 15px #00aaff;
+      animation: pulseBlue 2.5s infinite;
+  }
+
+  @keyframes pulseBlue {
+      0% { box-shadow: 0 0 10px #00aaff; }
+      50% { box-shadow: 0 0 25px #33ccff; transform: scale(1.05); }
+      100% { box-shadow: 0 0 10px #00aaff; }
+  }
+
+  .btn-success:hover, .btn-info:hover {
+      transform: scale(1.08);
+      filter: brightness(1.3);
+  }
+
+  /* 🌟 Manage Roles Button */
+  .btn-manage-roles {
+    background: linear-gradient(90deg, #00ffaa, #00c66f);
+    color: #000;
+    font-weight: bold;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0,255,120,0.4);
+    transition: 0.3s ease;
+    animation: pulseBtn 2s infinite;
+  }
+
+  .btn-manage-roles:hover {
+    transform: scale(1.08);
+    filter: brightness(1.2);
+  }
+
+  @keyframes pulseBtn {
+    0% { box-shadow: 0 0 10px #00ffaa; }
+    50% { box-shadow: 0 0 25px #00ffcc; }
+    100% { box-shadow: 0 0 10px #00ffaa; }
+  }
+
+  /* 🤖 AI Admin Analytics Button (yellow-green gradient) */
+  .btn-ai {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 12px 30px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #e3ff00, #00ff66);
+      color: #000;
+      font-weight: bold;
+      text-decoration: none;
+      box-shadow: 0 0 20px rgba(200,255,0,0.6);
+      transition: all 0.3s ease;
+      background-size: 200% auto;
+      animation: aiGradientShift 3s linear infinite;
+  }
+
+  .btn-ai:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 30px rgba(255,255,100,0.9);
+      filter: brightness(1.3);
+  }
+
+  @keyframes aiGradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+  }
+
+  table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.05);
+      border-radius: 15px;
+      overflow: hidden;
+      margin-bottom: 40px;
+      color: #e0e0e0;
+  }
+
+  th {
+      background: #003311;
+      color: #00ff88;
+      padding: 12px;
+      text-align: left;
+      font-size: 15px;
+  }
+
+  td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  tr:hover {
+      background: rgba(0,255,100,0.08);
+  }
+
+  .nav-buttons {
+      text-align: center;
+      margin-bottom: 30px;
+  }
+</style>
+
+<div class="dashboard-container">
+  <h1>📊 Stackly Admin Dashboard</h1>
+
+  <!-- 🌟 Manage Roles Button -->
+  {% if user.is_superuser %}
+  <div style="text-align:center; margin-bottom:30px;">
+    <a href="{% url 'manage_editors' %}" class="btn-manage-roles">
+      ⚙️ Manage Roles & Editors
+    </a>
+  </div>
+  {% endif %}
+
+  <!-- 🔹 Navigation Buttons -->
+  <div class="nav-buttons">
+    <a href="{% url 'admin_analytics' %}" class="btn btn-info">📈 Go to Analytics</a>
+    <a href="{% url 'admin_ai_dashboard' %}" class="btn-ai">🤖 AI Admin Analytics</a>
+  </div>
+
+  <!-- 👥 USERS -->
+  <h2 class="section-title">👥 Users</h2>
+  <table>
+      <thead>
+          <tr>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Is Superuser</th>
+              <th>Actions</th>
+          </tr>
+      </thead>
+      <tbody>
+          {% for user in users %}
+          <tr>
+              <td>{{ user.username }}</td>
+              <td>{{ user.email }}</td>
+              <td>{% if user.is_superuser %}✅{% else %}❌{% endif %}</td>
+              <td>
+                  <a href="{% url 'admin_user_detail' user.id %}" class="btn btn-success">View</a>
+                  <a href="{% url 'admin_user_delete' user.id %}" class="btn btn-danger"
+                     onclick="return confirm('Are you sure you want to delete {{ user.username }}?')">Delete</a>
+              </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4">No users found.</td></tr>
+          {% endfor %}
+      </tbody>
+  </table>
+
+  <!-- 💼 ACTIVE SUBSCRIPTIONS -->
+  <h2 class="section-title">💼 Active Subscriptions</h2>
+  <table>
+      <thead>
+          <tr>
+              <th>User</th>
+              <th>Plan</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Invoice</th>
+          </tr>
+      </thead>
+      <tbody>
+          {% for billing in plans %}
+          <tr>
+              <td>{{ billing.user.username }}</td>
+              <td>{{ billing.plan.name }}</td>
+              <td>{{ billing.start_date|date:"M d, Y" }}</td>
+              <td>{{ billing.end_date|date:"M d, Y" }}</td>
+              <td>
+                  {% if billing.invoice %}
+                      <a href="{{ billing.invoice.url }}" target="_blank" class="btn btn-success">View</a>
+                  {% else %}
+                      -
+                  {% endif %}
+              </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5">No active subscriptions found.</td></tr>
+          {% endfor %}
+      </tbody>
+  </table>
+
+  <!-- 🕒 RECENT ACTIVITY LOGS -->
+  <h2 class="section-title">🕒 Recent Activity Logs</h2>
+  <table>
+      <thead>
+          <tr>
+              <th>User</th>
+              <th>Action</th>
+              <th>Target Type</th>
+              <th>Time</th>
+          </tr>
+      </thead>
+      <tbody>
+          {% for log in activities %}
+          <tr>
+              <td>{{ log.user.username }}</td>
+              <td>{{ log.action_type }}</td>
+              <td>{{ log.target_type }}</td>
+              <td>{{ log.created_at|date:"M d, Y H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4">No recent activity logs.</td></tr>
+          {% endfor %}
+      </tbody>
+  </table>
+</div>
+{% endblock %}

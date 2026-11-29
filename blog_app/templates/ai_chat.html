@@ -1,0 +1,198 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🤖 Stackly AI Chat Assistant</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #001f3f, #000814);
+      color: #e0e0e0;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h2 {
+      text-align: center;
+      margin: 15px 0;
+      text-shadow: 0 0 10px #00ffff;
+    }
+
+    .chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message {
+      margin: 10px 0;
+      padding: 10px 15px;
+      border-radius: 10px;
+      max-width: 70%;
+      word-wrap: break-word;
+    }
+
+    .user {
+      background: #007bff;
+      align-self: flex-end;
+      box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+    }
+
+    .assistant {
+      background: #2a2a2a;
+      align-self: flex-start;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+    }
+
+    .input-box {
+      display: flex;
+      padding: 15px;
+      background: #111;
+      border-top: 1px solid #333;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      font-size: 16px;
+    }
+
+    button {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin-left: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      background: #34d058;
+      transform: scale(1.05);
+    }
+
+    #typing-indicator {
+      display: none;
+      color: #00ffff;
+      font-style: italic;
+      margin-left: 10px;
+      align-self: flex-start;
+    }
+
+    small {
+      display: block;
+      color: #aaa;
+      font-size: 0.8em;
+      margin-top: 4px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #00ffff;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>💬 Stackly AI Chat Assistant</h2>
+
+  <div id="chat-box" class="chat-box">
+    {% for msg in history %}
+      <div class="message {{ msg.role }}">
+        <strong>{{ msg.role|title }}:</strong> {{ msg.message }}
+        {% if msg.response_time %}
+          <small>⏱ {{ msg.response_time }}s • {{ msg.timestamp|date:"Y-m-d H:i" }}</small>
+        {% else %}
+          <small>{{ msg.timestamp|date:"Y-m-d H:i" }}</small>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="input-box">
+    <input id="message-input" type="text" placeholder="Type your message..." autocomplete="off">
+    <button id="send-btn">Send</button>
+    <span id="typing-indicator">AI is typing...</span>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById("chat-box");
+    const input = document.getElementById("message-input");
+    const sendBtn = document.getElementById("send-btn");
+    const typingIndicator = document.getElementById("typing-indicator");
+
+    // --- WebSocket setup ---
+    const protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
+    const socket = new WebSocket(`${protocol}${window.location.host}/ws/ai_chat/`);
+
+    // --- Receive message / typing updates ---
+    socket.onmessage = function(event) {
+      const data = JSON.parse(event.data);
+
+      // Typing indicator control
+      if (data.typing !== undefined) {
+        typingIndicator.style.display = data.typing ? "inline" : "none";
+        return;
+      }
+
+      const div = document.createElement("div");
+      div.classList.add("message", data.role);
+      div.innerHTML = `<strong>${data.username}:</strong> ${data.message}`;
+
+      if (data.timestamp || data.response_time) {
+        let extra = "";
+        if (data.response_time) {
+          extra = `⏱ ${data.response_time}s • `;
+        }
+        div.innerHTML += `<small>${extra}${data.timestamp || new Date().toLocaleString()}</small>`;
+      }
+
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    };
+
+    // --- Send message ---
+    sendBtn.onclick = function() {
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      // Display user message immediately
+      const userDiv = document.createElement("div");
+      userDiv.classList.add("message", "user");
+      userDiv.innerHTML = `<strong>You:</strong> ${msg} <small>${new Date().toLocaleTimeString()}</small>`;
+      chatBox.appendChild(userDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Send to WebSocket backend
+      socket.send(JSON.stringify({ message: msg }));
+      input.value = "";
+    };
+
+    // --- Typing event helper ---
+    input.addEventListener("keypress", e => {
+      if (e.key === "Enter") {
+        sendBtn.click();
+      } else {
+        socket.send(JSON.stringify({ typing: true }));
+        clearTimeout(window.typingTimeout);
+        window.typingTimeout = setTimeout(() => {
+          socket.send(JSON.stringify({ typing: false }));
+        }, 2000);
+      }
+    });
+  </script>
+</body>
+</html>

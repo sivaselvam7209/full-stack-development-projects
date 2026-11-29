@@ -1,0 +1,33 @@
+<h3>🟢 Online Users</h3>
+{% for user in online_users %}
+  {% if user != request.user %}
+    {% with count=unread_counts|get_item:user.id %}
+      <div class="user-item"
+           onclick="window.location.href='/chat/private/private_{{ request.user.id }}_{{ user.id }}/'">
+        <span>{{ user.username }}</span>
+        {% if count %}
+          <span class="unread-badge">{{ count }}</span>
+        {% else %}
+          <span>🟢</span>
+        {% endif %}
+      </div>
+    {% endwith %}
+  {% endif %}
+{% empty %}
+  <p style="text-align:center;">No users online</p>
+{% endfor %}
+
+<hr style="border-color:#00ffff4d; margin:10px 0;">
+
+<h3>💬 Recent Private Chats</h3>
+{% for user in private_chats %}
+  {% if user != request.user %}
+    <div class="user-item"
+         onclick="window.location.href='/chat/private/private_{{ request.user.id }}_{{ user.id }}/'">
+      <span>{{ user.username }}</span>
+      <span>💭</span>
+    </div>
+  {% endif %}
+{% empty %}
+  <p style="text-align:center;">No private chats yet</p>
+{% endfor %}

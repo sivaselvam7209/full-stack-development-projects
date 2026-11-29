@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  body {
+      background: #0b0b0b;
+      color: #e0e0e0;
+      font-family: "Segoe UI", sans-serif;
+  }
+
+  .container {
+      max-width: 1000px;
+      margin: 40px auto;
+      background: linear-gradient(135deg, #0b2010, #001a00);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(0,255,120,0.3);
+  }
+
+  h2 {
+      text-align: center;
+      color: #00ff88;
+      text-shadow: 0 0 10px #00ffaa;
+      margin-bottom: 30px;
+      font-weight: 600;
+      animation: glow 2s infinite alternate;
+  }
+
+  h4 {
+      color: #00ffaa;
+      margin-bottom: 15px;
+      text-shadow: 0 0 8px #00ff99;
+  }
+
+  @keyframes glow {
+    0% { text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88; }
+    50% { text-shadow: 0 0 20px #00ffaa, 0 0 40px #00ffaa; }
+    100% { text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88; }
+  }
+
+  .card {
+      background: rgba(0,0,0,0.6);
+      border: 1px solid rgba(0,255,120,0.2);
+      box-shadow: 0 0 20px rgba(0,255,120,0.1);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 25px;
+  }
+
+  .btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 13px;
+      transition: 0.3s;
+      margin-left: 5px;
+  }
+
+  .btn-success {
+      background-color: #00c66f;
+      color: white;
+      box-shadow: 0 0 8px #00ff88;
+  }
+
+  .btn-warning {
+      background-color: #ffc107;
+      color: black;
+      box-shadow: 0 0 8px #ffeb99;
+  }
+
+  .btn-danger {
+      background-color: #d62828;
+      color: white;
+      box-shadow: 0 0 8px #ff3c3c;
+  }
+
+  .btn-info {
+      background-color: #0dcaf0;
+      color: #000;
+      box-shadow: 0 0 8px #00d4ff;
+  }
+
+  .btn:hover {
+      transform: scale(1.05);
+      filter: brightness(1.2);
+  }
+
+  p {
+      margin-bottom: 8px;
+  }
+</style>
+
+<div class="container">
+  <h2>👤 {{ user_obj.username }} — Profile Overview</h2>
+
+  <!-- PROFILE INFO -->
+  <div class="card">
+    <h4>📋 Profile Info</h4>
+    {% if profile %}
+      <p><b>Email:</b> {{ profile.email }}</p>
+      <p><b>Phone:</b> {{ profile.phone }}</p>
+      <p><b>Joined:</b> {{ user_obj.date_joined|date:"M d, Y" }}</p>
+    {% else %}
+      <p>No profile info available.</p>
+    {% endif %}
+  </div>
+
+  <!-- POSTS -->
+  <div class="card">
+    <h4>📰 Posts ({{ posts.count }})</h4>
+    {% for p in posts %}
+      <p>• {{ p.title }}
+         <a href="{% url 'post_detail' p.id %}" class="btn btn-success btn-sm">View</a>
+         <a href="{% url 'post_update' p.id %}" class="btn btn-warning btn-sm">Edit</a>
+         <a href="{% url 'post_delete' p.id %}" class="btn btn-danger btn-sm">Delete</a>
+      </p>
+    {% empty %}
+      <p>No posts yet.</p>
+    {% endfor %}
+  </div>
+
+  <!-- COMMENTS -->
+  <div class="card">
+    <h4>💬 Comments ({{ comments.count }})</h4>
+    {% for c in comments %}
+      <p>• {{ c.content|truncatechars:60 }}
+         <a href="{% url 'comment_update' c.id %}" class="btn btn-warning btn-sm">Edit</a>
+         <a href="{% url 'comment_delete' c.id %}" class="btn btn-danger btn-sm">Delete</a>
+      </p>
+    {% empty %}
+      <p>No comments yet.</p>
+    {% endfor %}
+  </div>
+
+  <!-- BILLING -->
+  <div class="card">
+    <h4>💳 Billing Records ({{ billings.count }})</h4>
+    {% for b in billings %}
+      <p>{{ b.plan.name }} — ₹{{ b.plan.price }} ({{ b.start_date }} → {{ b.end_date }})
+      {% if b.invoice %}
+        <a href="{{ b.invoice.url }}" target="_blank" class="btn btn-info btn-sm">📄 Invoice</a>
+      {% endif %}
+      </p>
+    {% empty %}
+      <p>No billing history found.</p>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

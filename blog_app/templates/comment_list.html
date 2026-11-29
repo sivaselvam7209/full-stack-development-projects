@@ -1,0 +1,93 @@
+<!-- <h2>Comments for "{{ post.title }}"</h2>
+<a href="{% url 'comment_create' post.id %}">Add Comment</a>
+<ul>
+  {% for comment in comments %}
+    <li>
+      <b>{{ comment.author.username }}</b>: {{ comment.content }}
+      <small>({{ comment.created_at }})</small>
+      {% if comment.author == user %}
+        <a href="{% url 'comment_update' comment.id %}">Edit</a>
+        <a href="{% url 'comment_delete' comment.id %}">Delete</a>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>
+
+<div>
+  {% if comments.has_previous %}
+    <a href="?page={{ comments.previous_page_number }}">Previous</a>
+  {% endif %}
+  <span>Page {{ comments.number }} of {{ comments.paginator.num_pages }}</span>
+  {% if comments.has_next %}
+    <a href="?page={{ comments.next_page_number }}">Next</a>
+  {% endif %}
+</div> -->
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Comments for "{{ post.title }}"</h2>
+<a href="{% url 'comment_create' post.id %}" class="btn btn-success btn-sm">➕ Add Comment</a>
+
+{% if comments %}
+    <ul style="list-style: none; padding: 0;">
+        {% for comment in comments %}
+            <li style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                <b>{{ comment.author.username }}</b>: {{ comment.content }}
+                <br>
+                <small>📅 {{ comment.created_at|date:"M d, Y H:i" }}</small>
+                <br><br>
+
+                <!-- ✅ Role-based access logic -->
+                {% if user.is_superuser %}
+                    <!-- Admin can edit and delete -->
+                    <a href="{% url 'comment_edit' comment.id %}" class="btn btn-warning btn-sm">✏️ Edit</a>
+                    <a href="{% url 'comment_delete' comment.id %}" class="btn btn-danger btn-sm">🗑️ Delete</a>
+
+                {% elif user.is_authenticated and user.editor_profile.access_controls.filter(access_type='comment_edit').exists %}
+                    <!-- Editor (with access from admin) can only edit -->
+                    <a href="{% url 'comment_edit' comment.id %}" class="btn btn-warning btn-sm">✏️ Edit</a>
+
+                {% elif comment.author == user %}
+                    <!-- Normal user: only edit/delete their own comments -->
+                    <a href="{% url 'comment_edit' comment.id %}" class="btn btn-warning btn-sm">✏️ Edit</a>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No comments yet.</p>
+{% endif %}
+
+<!-- ✅ Pagination -->
+<div style="margin-top: 20px;">
+  {% if comments.has_previous %}
+    <a href="?page={{ comments.previous_page_number }}" class="btn btn-outline-secondary btn-sm">Previous</a>
+  {% endif %}
+  
+  <span>Page {{ comments.number }} of {{ comments.paginator.num_pages }}</span>
+  
+  {% if comments.has_next %}
+    <a href="?page={{ comments.next_page_number }}" class="btn btn-outline-secondary btn-sm">Next</a>
+  {% endif %}
+</div>
+
+<!-- ✅ Basic button style -->
+<style>
+    .btn {
+        padding: 5px 10px;
+        border-radius: 6px;
+        text-decoration: none;
+        margin-right: 5px;
+        font-size: 14px;
+    }
+    .btn-success { background-color: #28a745; color: white; }
+    .btn-warning { background-color: #ffc107; color: black; }
+    .btn-danger { background-color: #dc3545; color: white; }
+    .btn-outline-secondary {
+        border: 1px solid #6c757d;
+        color: #6c757d;
+        background: white;
+    }
+</style>
+
+{% endblock %}

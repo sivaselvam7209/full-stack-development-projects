@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+body {
+    background: radial-gradient(circle at top left, #0a1a14, #05110c);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #e0e0e0;
+}
+
+.billing-container {
+    max-width: 900px;
+    margin: 50px auto;
+    background: rgba(255,255,255,0.05);
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 255, 100, 0.15);
+    backdrop-filter: blur(6px);
+    animation: fadeIn 1.2s ease-in-out;
+}
+
+h2 {
+    color: #b8fcb8;
+    text-shadow: 0 0 10px #198754;
+    margin-bottom: 25px;
+    font-size: 1.8em;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #e0e0e0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th {
+    background: #198754;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 12px;
+    font-size: 0.9em;
+}
+
+td {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    transition: background 0.3s ease;
+}
+
+tr:hover td {
+    background: rgba(25, 135, 84, 0.3);
+}
+
+.download-btn {
+    background: linear-gradient(90deg, #0dcaf0, #198754);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.download-btn:hover {
+    background: linear-gradient(90deg, #28a745, #45d07f);
+    transform: scale(1.1);
+    box-shadow: 0 0 12px rgba(0,255,100,0.6);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<div class="billing-container">
+    <h2>💳 Your Billing History</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Plan</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Invoice</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bill in bills %}
+                <tr>
+                    <td>{{ bill.plan.name }}</td>
+                    <td>{{ bill.start_date }}</td>
+                    <td>{{ bill.end_date }}</td>
+                    <td>
+                        {% if bill.invoice %}
+                        <a href="{{ bill.invoice.url }}" class="download-btn" target="_blank">⬇️ Download</a>
+                        {% else %}
+                        <span style="color:gray;">N/A</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No billing records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

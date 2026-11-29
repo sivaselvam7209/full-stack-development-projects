@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🔔 Live Notifications</title>
+  <style>
+    body {
+      background: radial-gradient(circle at top left, #0a0a0a 0%, #111 50%, #000 100%);
+      color: #e0e0e0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      margin-top: 40px;
+      font-size: 2em;
+      letter-spacing: 1px;
+      color: #00ffcc;
+      text-shadow: 0 0 15px #00ffcc, 0 0 25px #009966;
+      animation: fadeInDown 1s ease-in-out;
+    }
+
+    #status {
+      margin: 15px 0;
+      font-size: 1.1em;
+      transition: color 0.4s ease;
+    }
+    .connected { color: #90ee90; text-shadow: 0 0 8px #00ff99; }
+    .disconnected { color: #ff6666; text-shadow: 0 0 8px #ff4444; }
+
+    #notif-list {
+      margin: 30px auto;
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      padding-bottom: 50px;
+    }
+
+    .notif-card {
+      width: 90%;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 5px solid #00ff99;
+      border-radius: 10px;
+      padding: 15px 20px;
+      text-align: left;
+      box-shadow: 0 0 10px rgba(0, 255, 100, 0.25);
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+      animation: fadeSlideUp 0.8s ease forwards;
+    }
+
+    .notif-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 25px rgba(0, 255, 180, 0.4);
+      border-left-color: #00ccff;
+    }
+
+    .notif-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -150px;
+      width: 120px;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(0, 255, 180, 0.4), transparent);
+      transform: skewX(-25deg);
+      animation: shimmer 2.5s infinite;
+    }
+
+    .notif-title {
+      font-weight: bold;
+      color: #9aff9a;
+      font-size: 1.1em;
+    }
+
+    .notif-time {
+      color: #aaa;
+      font-size: 0.9em;
+      margin-top: 4px;
+    }
+
+    .unread {
+      background: rgba(0, 255, 100, 0.1);
+      border-left-color: #00ccff;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+    }
+
+    /* Glowing Bell Animation */
+    .bell {
+      position: fixed;
+      top: 25px;
+      right: 30px;
+      font-size: 28px;
+      background: linear-gradient(90deg, #00ff99, #00ccff);
+      color: #000;
+      padding: 10px 16px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(0, 255, 200, 0.6);
+      transition: all 0.3s ease;
+      z-index: 999;
+    }
+
+    .bell.connected {
+      background: linear-gradient(90deg, #00ff99, #66ff66);
+      box-shadow: 0 0 25px rgba(0, 255, 150, 0.8);
+    }
+
+    .bell.disconnected {
+      background: linear-gradient(90deg, #ff3333, #cc0000);
+      box-shadow: 0 0 25px rgba(255, 50, 50, 0.8);
+    }
+
+    .bell:hover { transform: scale(1.1); }
+
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 15px rgba(0, 255, 180, 0.6); }
+      50% { box-shadow: 0 0 30px rgba(0, 255, 255, 0.9); }
+    }
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0% { left: -150px; }
+      100% { left: 110%; }
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>🔔 Live Notifications</h1>
+  <div id="status" class="disconnected">Connecting...</div>
+
+  <!-- Floating bell icon -->
+  <div id="notifBell" class="bell disconnected">🔔</div>
+
+  <div id="notif-list">
+    {% for n in notifications %}
+      <div class="notif-card {% if not n.is_read %}unread{% endif %}">
+        <div class="notif-title">📨 {{ n.sender.username }}</div>
+        <div>{{ n.message }}</div>
+        <div class="notif-time">{{ n.timestamp|date:"H:i:s d/m/Y" }}</div>
+      </div>
+    {% empty %}
+      <p>No notifications yet 🎉</p>
+    {% endfor %}
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const statusElem = document.getElementById("status");
+    const list = document.getElementById("notif-list");
+    const bell = document.getElementById("notifBell");
+
+    // ✅ Add a new notification card
+    function addNotificationCard(data) {
+      const card = document.createElement("div");
+      card.classList.add("notif-card", "unread");
+      card.innerHTML = `
+        <div class="notif-title">📨 From ${data.sender || "Someone"}</div>
+        <div>${data.message}</div>
+        <div class="notif-time">${new Date().toLocaleTimeString()}</div>
+      `;
+      list.prepend(card);
+      card.style.animation = "glowPulse 2s ease-in-out 3";
+      setTimeout(() => card.classList.remove("unread"), 6000);
+    }
+
+    // ✅ Initialize WebSocket (auto reconnect)
+    function initNotifSocket() {
+      const protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
+      const ws_url = protocol + window.location.host + "/ws/notifications/";
+      console.log("🔌 Connecting to", ws_url);
+
+      const notifSocket = new WebSocket(ws_url);
+
+      notifSocket.onopen = () => {
+        console.log("✅ Connected to Notification WebSocket");
+        statusElem.textContent = "🟢 Connected";
+        statusElem.className = "connected";
+        bell.classList.remove("disconnected");
+        bell.classList.add("connected");
+      };
+
+      notifSocket.onmessage = (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          console.log("📩 Notification received:", data);
+          if (data.message) addNotificationCard(data);
+        } catch (err) {
+          console.error("❌ Invalid notification data:", err);
+        }
+      };
+
+      notifSocket.onerror = (error) => {
+        console.error("⚠️ WebSocket error:", error);
+        statusElem.textContent = "⚠️ Connection error — retrying in 10s...";
+        statusElem.className = "disconnected";
+        bell.classList.remove("connected");
+        bell.classList.add("disconnected");
+      };
+
+      notifSocket.onclose = () => {
+        console.warn("⚠️ WebSocket closed. Retrying in 10s...");
+        statusElem.textContent = "🔴 Disconnected — retrying...";
+        statusElem.className = "disconnected";
+        bell.classList.remove("connected");
+        bell.classList.add("disconnected");
+        setTimeout(initNotifSocket, 10000);
+      };
+    }
+
+    // 🚀 Start connection
+    initNotifSocket();
+  });
+  </script>
+</body>
+</html>

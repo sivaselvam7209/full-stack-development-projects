@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>STACKLY | Admin Support Panel</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: #0b0b0b;
+      color: #e0e0e0;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 300px;
+      background: #111;
+      border-right: 2px solid #00ffff55;
+      padding: 15px;
+      overflow-y: auto;
+    }
+
+    .sidebar h3 {
+      color: #00ffff;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .search-box {
+      display: flex;
+      margin: 10px 0;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 8px;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    .user, .recent-user {
+      background: rgba(0,255,255,0.1);
+      padding: 10px;
+      margin: 6px 0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .user:hover, .recent-user:hover {
+      background: rgba(0,255,255,0.3);
+    }
+
+    hr {
+      border-color: rgba(0,255,255,0.2);
+    }
+
+    /* Chat Section */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #00ffff;
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+
+    .back-btn {
+      background: #00ffff;
+      color: #000;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #chatBox {
+      flex: 1;
+      overflow-y: auto;
+      background: #0f0f0f;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .msg {
+      padding: 10px 15px;
+      border-radius: 10px;
+      margin: 8px 0;
+      max-width: 70%;
+      word-wrap: break-word;
+    }
+
+    .user-msg {
+      background: #222;
+      align-self: flex-start;
+      color: #fff;
+    }
+
+    .admin-msg {
+      background: linear-gradient(90deg,#00ffff,#0077ff);
+      align-self: flex-end;
+      color: #000;
+      margin-left: auto;
+    }
+
+    /* Input form */
+    form {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      background: #111;
+      color: #fff;
+    }
+
+    button {
+      background: linear-gradient(90deg,#00ffff,#0077ff);
+      border: none;
+      color: #000;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0,255,255,0.3);
+      border-radius: 5px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h3>🟢 Online Users</h3>
+    <div id="onlineList"></div>
+    <hr>
+    <h3>🕓 Recent Chats</h3>
+    <div class="search-box">
+      <input id="searchBox" type="text" placeholder="Search user...">
+    </div>
+    <div id="recentList"></div>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="chat-area">
+    <div class="chat-header">
+      <span id="chatHeader">Select a user to start chat</span>
+      <button class="back-btn" onclick="goHome()">⬅ Back</button>
+    </div>
+
+    <div id="chatBox"></div>
+
+    <form onsubmit="sendReply(event)">
+      <input id="replyInput" type="text" placeholder="Type your message..." autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <!-- WebSocket Script -->
+  <script>
+  let selectedUser = null;
+  const ws = new WebSocket(
+    `${window.location.protocol === "https:" ? "wss://" : "ws://"}${window.location.host}/ws/support/`
+  );
+
+  // ✅ Restore previous recent users from localStorage
+  window.addEventListener("load", () => {
+    const saved = JSON.parse(localStorage.getItem("recentChats") || "[]");
+    const list = document.getElementById("recentList");
+    saved.forEach(u => {
+      const div = document.createElement("div");
+      div.id = `recent-${u.id}`;
+      div.className = "recent-user";
+      div.style.background = u.color;
+      div.innerHTML = `<b>${u.username}</b>`;
+      div.onclick = () => openUserChat(u.id, u.username);
+      list.appendChild(div);
+    });
+  });
+
+  // ✅ Save list state
+  function saveRecentList() {
+    const list = Array.from(document.querySelectorAll("#recentList .recent-user")).map(div => ({
+      id: div.id.replace("recent-", ""),
+      username: div.textContent.trim(),
+      color: div.style.background || "rgba(255,165,0,0.2)"
+    }));
+    localStorage.setItem("recentChats", JSON.stringify(list));
+  }
+
+  ws.onopen = () => console.log("✅ Connected to Support WebSocket");
+
+  ws.onmessage = (e) => {
+    const data = JSON.parse(e.data);
+
+    // 🧭 Online users
+    if (data.type === "user_list") {
+      const list = document.getElementById("onlineList");
+      list.innerHTML = "";
+      data.users.forEach(u => {
+        const div = document.createElement("div");
+        div.className = "user";
+        div.textContent = u.username;
+        div.onclick = () => openUserChat(u.id, u.username);
+        list.appendChild(div);
+      });
+    }
+
+    // 💬 Chat message display
+    if (data.type === "chat_message") {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = "msg " + (data.is_admin ? "admin-msg" : "user-msg");
+      div.innerHTML = `<b>${data.sender}:</b> ${data.message}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // 🔔 When user sends new message
+    if (data.type === "notification") {
+      addRecentChat(data.sender, data.user_id, data.new_user);
+      showPopupNotification(data.sender, data.message);
+    }
+
+    // 🔍 Search results — permanent add, not clearing old
+    if (data.type === "search_results") {
+      const resultBox = document.getElementById("recentList");
+      const existingUsers = new Set(
+        Array.from(resultBox.children).map(div => div.textContent.trim())
+      );
+      data.results.forEach(r => {
+        if (!existingUsers.has(r.username)) {
+          const div = document.createElement("div");
+          div.id = `recent-${r.id}`;
+          div.className = "recent-user";
+          div.innerHTML = `<b>${r.username}</b>`;
+          div.onclick = () => openUserChat(r.id, r.username);
+          resultBox.prepend(div);
+        }
+      });
+      saveRecentList();
+    }
+  };
+
+  // ✉️ Send message
+  function sendReply(e) {
+    e.preventDefault();
+    const input = document.getElementById("replyInput");
+    const msg = input.value.trim();
+    if (!msg || !selectedUser) return;
+    ws.send(JSON.stringify({ message: msg, receiver_id: selectedUser }));
+    input.value = "";
+  }
+
+  // 🧭 Open user chat
+  function openUserChat(id, name) {
+    selectedUser = id;
+    const box = document.getElementById("chatBox");
+    box.innerHTML = `<h3 style='color:#00ffff;'>💬 Chat with ${name}</h3>`;
+    ws.send(JSON.stringify({ history_for: id }));
+    markAsRead(id);
+    document.getElementById("chatHeader").textContent = `Session - ${name}`;
+  }
+
+  // 🟢 Add to Recent Chats
+  function addRecentChat(username, id, isNew) {
+    const list = document.getElementById("recentList");
+    if (!document.getElementById(`recent-${id}`)) {
+      const div = document.createElement("div");
+      div.id = `recent-${id}`;
+      div.className = "recent-user";
+      div.style.background = isNew ? "rgba(0,255,0,0.2)" : "rgba(255,165,0,0.2)";
+      div.innerHTML = `<b>${username}</b>`;
+      div.onclick = () => openUserChat(id, username);
+      list.prepend(div);
+    } else {
+      const div = document.getElementById(`recent-${id}`);
+      div.style.background = isNew ? "rgba(0,255,0,0.2)" : "rgba(255,165,0,0.2)";
+    }
+    saveRecentList();
+  }
+
+  // ✅ Mark chat as read
+  function markAsRead(id) {
+    const div = document.getElementById(`recent-${id}`);
+    if (div) {
+      div.style.background = "rgba(255,165,0,0.2)";
+      saveRecentList();
+    }
+  }
+
+  // 🔔 Popup
+  function showPopupNotification(sender, msg) {
+    const note = document.createElement("div");
+    note.style.position = "fixed";
+    note.style.bottom = "30px";
+    note.style.right = "30px";
+    note.style.background = "linear-gradient(90deg,#00ffff,#0077ff)";
+    note.style.color = "#000";
+    note.style.padding = "15px 20px";
+    note.style.borderRadius = "10px";
+    note.style.fontWeight = "bold";
+    note.style.boxShadow = "0 0 20px #00ffffaa";
+    note.style.zIndex = "9999";
+    note.innerHTML = `💬 New message from <b>${sender}</b><br>${msg}`;
+    document.body.appendChild(note);
+    setTimeout(() => note.remove(), 4000);
+  }
+
+  // 🔍 Search
+  document.getElementById("searchBox").addEventListener("input", e => {
+    const query = e.target.value.trim();
+    ws.send(JSON.stringify({ search_query: query }));
+  });
+
+  function goHome() {
+    selectedUser = null;
+    document.getElementById("chatBox").innerHTML = "";
+    document.getElementById("chatHeader").textContent = "Select a user to start chat";
+  }
+  </script>
+</body>
+</html>

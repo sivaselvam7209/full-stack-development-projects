@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🔔 Recent Activities</h2>
+<ul>
+  {% for activity in activities %}
+    <li>
+      <strong>{{ activity.user.username }}</strong> 
+      {{ activity.action }} 
+      {% if activity.target_type %}
+        ({{ activity.target_type }} #{{ activity.target_id }})
+      {% endif %}
+      <small>{{ activity.created_at|date:"M d, Y h:i a" }}</small>
+    </li>
+  {% empty %}
+    <li>No activities yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
