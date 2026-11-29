@@ -1,0 +1,489 @@
+/*
+ * The cinematic way into Explore (ExploreIntro.jsx).
+ *
+ * Timeline (s):  0    letterbox in · dawn breaks · camera pushes in
+ *                0.05 the ship sails in (lands ≈ 2.7)
+ *                0.5  kicker · 0.7 title rises word by word · 1.3 gold line · 1.45 tagline
+ *                2.8  the drop (or on skip): the scene falls away, the title flies
+ *                     onto the page heading, the page settles — 0.95 s
+ *
+ * Only transform and opacity move, so it runs on the compositor while the
+ * page loads underneath. Sizes key off the ship's width, so the ship always
+ * sits in the water — on a phone, a laptop or a wide screen.
+ */
+
+.xi-root {
+  --xi-horizon: 58%;
+  --xi-ship-w: min(64vw, 820px, 112vh);
+  --xi-lane: 16vh;                       /* ship's keel above the bottom */
+  --xi-bar: min(8vh, 68px);              /* letterbox */
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.xi-root.is-dropping { pointer-events: none; }
+
+/* ── The world: sky, sea, ship — it drops away at the end ─────────────────── */
+.xi-world {
+  position: absolute;
+  inset: 0;
+  background: #04152f;
+  will-change: transform;
+}
+/* A soft edge ahead of the drop, out of sight above the world until then */
+.xi-world::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 16vh;
+  background: linear-gradient(180deg, rgba(5, 21, 48, 0), #051530);
+  pointer-events: none;
+}
+.is-dropping .xi-world { animation: xi-drop 0.95s cubic-bezier(0.72, 0, 0.28, 1) forwards; }
+
+.xi-camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 64%;
+  animation: xi-push 3.8s cubic-bezier(0.33, 0, 0.2, 1) both;
+  will-change: transform;
+}
+.xi-camera > * { position: absolute; }
+
+/* Sky at dawn */
+.xi-sky {
+  inset: 0;
+  background: linear-gradient(180deg,
+    #071c44 0%, #10356b 22%, #2a5891 38%, #7c86a7 48%,
+    #e29a6d 54%, #f7c98c 58%, #f7c98c 100%);
+}
+.xi-night {
+  inset: 0;
+  background: linear-gradient(180deg,
+    rgba(1, 6, 20, 0.95) 0%, rgba(1, 6, 20, 0.72) 30%,
+    rgba(1, 6, 20, 0.26) 52%, rgba(1, 6, 20, 0) 60%);
+  animation: xi-dawn 3.3s ease-out both;
+}
+.xi-stars { inset: 0; animation: xi-stars-out 2.9s ease-in both; }
+.xi-stars span {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.85);
+  animation-name: xi-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+/* The sun, rising out of the sea, and its rays */
+.xi-rays {
+  left: 66%;
+  top: var(--xi-horizon);
+  width: 220vmax;
+  height: 220vmax;
+  background: repeating-conic-gradient(from 0deg,
+    rgba(255, 214, 160, 0.16) 0deg 3.5deg, rgba(255, 214, 160, 0) 3.5deg 13deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 18%, transparent 46%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 18%, transparent 46%);
+  animation: xi-rays-turn 30s linear infinite, xi-rays-in 2.6s ease-out 0.3s both;
+}
+.xi-sun-anchor {
+  left: 66%;
+  top: var(--xi-horizon);
+  width: clamp(84px, 14vw, 196px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+.xi-sun {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #fffbea 0%, #ffe6ad 34%, #ffbb70 72%, #f59a58 100%);
+  box-shadow:
+    0 0 48px 18px rgba(255, 196, 120, 0.55),
+    0 0 140px 70px rgba(255, 150, 84, 0.24);
+  animation: xi-sunrise 3.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.xi-cloud {
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 205, 168, 0.5), rgba(255, 205, 168, 0) 70%);
+  animation: xi-drift 6s linear both;
+}
+.xi-cloud--1 { left: 4%; top: 44%; width: 44vw; height: 7vh; }
+.xi-cloud--2 { left: 52%; top: 39%; width: 34vw; height: 5vh; opacity: 0.8; animation-duration: 8s; }
+.xi-cloud--3 { left: 28%; top: 50%; width: 30vw; height: 4vh; opacity: 0.7; animation-duration: 7s; }
+
+.xi-birds { inset: 0; }
+.xi-bird {
+  position: absolute;
+  left: 0;
+  width: clamp(20px, 2.2vw, 32px);
+  animation: xi-fly linear both;
+}
+.xi-bird svg { display: block; width: 100%; height: auto; overflow: visible; }
+.xi-bird path {
+  fill: none;
+  stroke: #14243f;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xi-flap 0.36s ease-in-out infinite alternate;
+}
+.xi-bird--1 { top: 41%; animation-duration: 5.4s; animation-delay: 0.25s; }
+.xi-bird--2 { top: 45%; animation-duration: 6.2s; animation-delay: 0.5s; scale: 0.78; }
+.xi-bird--3 { top: 38%; animation-duration: 5.8s; animation-delay: 0.85s; scale: 0.62; }
+
+/* The sea */
+.xi-sea {
+  top: var(--xi-horizon);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg,
+    #3d6b98 0%, #1c4c7d 9%, #0f3967 32%, #08264a 68%, #04162f 100%);
+}
+.xi-sea > * { position: absolute; }
+.xi-sea-warmth {
+  inset: 0;
+  background: radial-gradient(ellipse 46% 34% at 66% 0%, rgba(255, 186, 120, 0.55), rgba(255, 186, 120, 0) 72%);
+}
+.xi-glitter {
+  left: 66%;
+  top: 0;
+  width: clamp(64px, 12vw, 170px);
+  height: 64%;
+  background: repeating-linear-gradient(180deg,
+    rgba(255, 224, 172, 0.92) 0 2px, rgba(255, 224, 172, 0) 2px 8px);
+  -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 22%, transparent 78%);
+  mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, #000 22%, transparent 78%);
+  transform: translateX(-50%);
+  animation: xi-glitter 1.15s ease-in-out infinite alternate;
+}
+
+/* Waves: 200 % wide, sliding by half their width — a seamless swell */
+.xi-wave {
+  left: 0;
+  width: 200%;
+  will-change: transform;
+  animation: xi-swell linear infinite;
+}
+.xi-wave svg { display: block; width: 100%; height: 100%; }
+.xi-wave-foam {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.xi-wave--far   { top: -0.7vh; height: 4.4vh; animation-duration: 22s; }
+.xi-wave--far .xi-wave-body { fill: #2b5d8f; }
+.xi-wave--far .xi-wave-foam { stroke: rgba(255, 226, 190, 0.22); }
+.xi-wave--mid   { top: 5vh; height: 7vh; animation-duration: 15s; animation-direction: reverse; }
+.xi-wave--mid .xi-wave-body { fill: #164576; }
+.xi-wave--mid .xi-wave-foam { stroke: rgba(255, 255, 255, 0.18); }
+/* In front of the ship: its crest at the waterline, its troughs never
+   showing the keel — trough = h·90/120 ≥ lane + keel (0.0375·ship width) */
+.xi-wave--near {
+  bottom: 0;
+  height: calc(var(--xi-lane) * 1.34 + var(--xi-ship-w) * 0.052);
+  animation-duration: 10s;
+}
+.xi-wave--near .xi-wave-body { fill: #0b2f5a; }
+.xi-wave--near .xi-wave-foam { stroke: rgba(255, 255, 255, 0.38); }
+.xi-wave--front {
+  bottom: 0;
+  height: calc(var(--xi-lane) * 0.62);
+  animation-duration: 7s;
+  animation-direction: reverse;
+}
+.xi-wave--front .xi-wave-body { fill: #041530; }
+.xi-wave--front .xi-wave-foam { stroke: rgba(255, 255, 255, 0.2); }
+
+/* ── The ship ─────────────────────────────────────────────────────────────── */
+.xi-ship-lane {
+  left: 0;
+  right: 0;
+  bottom: var(--xi-lane);
+  display: flex;
+  justify-content: center;
+}
+.xi-ship-track {
+  position: relative;
+  width: var(--xi-ship-w);
+  animation: xi-sail 2.7s cubic-bezier(0.15, 0.82, 0.26, 1) 0.05s both;
+  will-change: transform;
+}
+.xi-ship-bob {
+  transform-origin: 50% 88%;
+  animation: xi-bob 3.4s ease-in-out infinite alternate;
+}
+.xi-ship { display: block; width: 100%; height: auto; overflow: visible; }
+.xi-ship-name {
+  font: 700 8.5px "Poppins", system-ui, sans-serif;
+  letter-spacing: 1.6px;
+  fill: #0b2a5b;
+}
+.xi-smoke circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xi-smoke 2.6s ease-out infinite;
+  animation-delay: var(--xi-delay);
+}
+.xi-flag {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: xi-flag 0.9s ease-in-out infinite alternate;
+}
+.xi-win-flicker { animation: xi-flicker 2.8s steps(1) infinite; animation-delay: var(--xi-delay); }
+.xi-masthead { animation: xi-blink 1.6s steps(1) infinite; }
+.xi-bow-foam {
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: xi-bow 1.3s ease-in-out infinite alternate;
+}
+.xi-wake {
+  position: absolute;
+  right: 93%;
+  bottom: 10%;
+  width: 90%;
+  height: 8%;
+  overflow: visible;
+}
+.xi-wake-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.42);
+  stroke-width: 1.6;
+  stroke-dasharray: 24 18;
+  vector-effect: non-scaling-stroke;
+  animation: xi-wake-run 1.4s linear infinite;
+}
+.xi-wake-line--slow { stroke: rgba(255, 255, 255, 0.35); animation-duration: 2.1s; }
+
+/* ── Film: vignette, grain, the flash before the drop ─────────────────────── */
+.xi-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 78% 72% at 50% 44%, transparent 56%, rgba(0, 0, 0, 0.5) 100%);
+}
+.xi-grain {
+  position: absolute;
+  inset: -8%;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: xi-grain 0.9s steps(6) infinite;
+}
+.xi-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle at 66% 58%, rgba(255, 240, 215, 0.95), rgba(255, 240, 215, 0) 55%);
+}
+.is-dropping .xi-flash { animation: xi-flash 0.6s ease-out forwards; }
+
+/* ── Titles ───────────────────────────────────────────────────────────────── */
+.xi-titles {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: max(13vh, calc(var(--xi-bar) + 28px));
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 20px;
+  text-align: center;
+  pointer-events: none;
+}
+.xi-kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding-inline-start: 0.42em;          /* balance the trailing letter-spacing */
+  font: 600 clamp(0.66rem, 1vw, 0.8rem)/1 "Poppins", system-ui, sans-serif;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: #f4c76b;
+  opacity: 0;
+  animation: xi-fade-up 0.8s ease-out 0.5s forwards;
+}
+.xi-kicker-line {
+  width: clamp(28px, 5vw, 64px);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(244, 199, 107, 0), #f4c76b);
+}
+.xi-kicker-line:last-child { transform: scaleX(-1); }
+.xi-title {
+  display: inline-block;
+  margin: 0;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: clamp(2rem, 5.4vw, 4.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;              /* as the page heading (tracking-tight) */
+  color: #fff;
+  text-shadow: 0 4px 28px rgba(2, 10, 30, 0.55), 0 1px 2px rgba(0, 0, 0, 0.35);
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.95s cubic-bezier(0.65, 0, 0.3, 1),
+    color 0.95s ease,
+    text-shadow 0.5s ease;
+}
+.xi-title.is-flying { text-shadow: none; }
+.xi-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0 0.02em 0.16em;
+  margin-bottom: -0.16em;
+}
+.xi-word > span {
+  display: inline-block;
+  transform: translateY(115%);
+  animation: xi-rise 0.95s cubic-bezier(0.2, 0.75, 0.2, 1) forwards;
+  animation-delay: calc(0.7s + var(--xi-i) * 0.1s);
+}
+/* Skipped before the title rose: show it at once, then let it fly */
+.is-dropping .xi-word > span { animation-delay: 0s; animation-duration: 0.01s; }
+.xi-line {
+  display: block;
+  width: clamp(80px, 10vw, 150px);
+  height: 2px;
+  margin-top: 18px;
+  background: linear-gradient(90deg, rgba(244, 199, 107, 0), #f4c76b, rgba(244, 199, 107, 0));
+  transform: scaleX(0);
+  animation: xi-line 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 1.3s forwards;
+}
+.xi-tagline {
+  margin: 14px 0 0;
+  font: 400 clamp(0.85rem, 1.35vw, 1.1rem)/1.5 "Poppins", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.86);
+  opacity: 0;
+  animation: xi-fade-up 0.8s ease-out 1.45s forwards;
+}
+.is-dropping .xi-kicker,
+.is-dropping .xi-line,
+.is-dropping .xi-tagline { animation: xi-fade-out 0.35s ease-in forwards; }
+
+/* ── Letterbox and Skip ───────────────────────────────────────────────────── */
+.xi-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: var(--xi-bar);
+  background: #000;
+}
+.xi-bar--top { top: 0; animation: xi-bar-in-top 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both; }
+.xi-bar--bottom { bottom: 0; animation: xi-bar-in-bottom 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both; }
+.is-dropping .xi-bar--top { animation: xi-bar-out-top 0.55s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+.is-dropping .xi-bar--bottom { animation: xi-bar-out-bottom 0.55s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
+
+.xi-skip {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(var(--xi-bar) / 2);
+  inset-inline-end: clamp(16px, 3vw, 40px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px 7px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.88);
+  font: 500 12.5px/1 "Poppins", system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transform: translateY(50%);
+  opacity: 0;
+  animation: xi-fade-in 0.5s ease-out 0.9s forwards;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.xi-skip:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.5); }
+.xi-skip:focus-visible { outline: 2px solid #f4c76b; outline-offset: 3px; }
+.xi-skip svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .xi-skip svg { transform: scaleX(-1); }
+.is-dropping .xi-skip { animation: xi-fade-away 0.2s ease-in forwards; }
+
+/* ── The page settling in as the scene drops (StartExplore.jsx) ───────────── */
+.xi-page-arrive { animation: xi-arrive 0.95s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+
+/* ── Phones and short screens ─────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .xi-root { --xi-ship-w: 92vw; --xi-lane: 14vh; --xi-horizon: 60%; }
+  .xi-rays, .xi-sun-anchor { left: 72%; }
+  .xi-glitter { left: 72%; }
+  .xi-titles { top: max(14vh, calc(var(--xi-bar) + 32px)); }
+  .xi-cloud--1 { width: 70vw; }
+  .xi-cloud--2 { width: 54vw; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .xi-root { --xi-ship-w: min(52vw, 96vh); --xi-lane: 12vh; }
+  .xi-titles { top: calc(var(--xi-bar) + 12px); }
+  .xi-tagline { display: none; }
+}
+
+/* ── Keyframes ────────────────────────────────────────────────────────────── */
+@keyframes xi-push { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes xi-drop { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 116%, 0); } }
+@keyframes xi-dawn { from { opacity: 1; } to { opacity: 0.32; } }
+@keyframes xi-stars-out { from { opacity: 1; } to { opacity: 0.1; } }
+@keyframes xi-twinkle { from { opacity: 0.25; transform: scale(0.8); } to { opacity: 1; transform: scale(1.15); } }
+@keyframes xi-rays-turn { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(30deg); } }
+@keyframes xi-rays-in { from { opacity: 0; } to { opacity: 0.65; } }
+@keyframes xi-sunrise { from { transform: translateY(42%) scale(0.94); } to { transform: translateY(-6%) scale(1); } }
+@keyframes xi-drift { from { transform: translateX(0); } to { transform: translateX(4vw); } }
+@keyframes xi-fly { from { transform: translate3d(105vw, 0, 0); } to { transform: translate3d(-18vw, -5vh, 0); } }
+@keyframes xi-flap { from { transform: scaleY(1); } to { transform: scaleY(0.5); } }
+@keyframes xi-glitter {
+  from { transform: translateX(-50%) scaleX(0.82); opacity: 0.6; }
+  to { transform: translateX(-50%) scaleX(1.14); opacity: 0.95; }
+}
+@keyframes xi-swell { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+@keyframes xi-sail { from { transform: translate3d(calc(-50vw - 62%), 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes xi-bob {
+  from { transform: translateY(0) rotate(-0.45deg); }
+  to { transform: translateY(-1.3%) rotate(0.55deg); }
+}
+@keyframes xi-smoke {
+  from { transform: translate(0, 0) scale(0.6); opacity: 0.65; }
+  to { transform: translate(-58px, -22px) scale(2.3); opacity: 0; }
+}
+@keyframes xi-flag { from { transform: skewY(5deg) scaleX(0.9); } to { transform: skewY(-4deg) scaleX(1); } }
+@keyframes xi-flicker { 0%, 46%, 54%, 100% { opacity: 0.95; } 50% { opacity: 0.2; } }
+@keyframes xi-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
+@keyframes xi-bow { from { transform: scale(0.88); } to { transform: scale(1.06); } }
+@keyframes xi-wake-run { to { stroke-dashoffset: 84; } }
+@keyframes xi-grain {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-2%, 1.5%); }
+  40% { transform: translate(1.5%, -2%); }
+  60% { transform: translate(-1.5%, -1%); }
+  80% { transform: translate(2%, 2%); }
+}
+@keyframes xi-flash { 0% { opacity: 0; } 25% { opacity: 0.55; } 100% { opacity: 0; } }
+@keyframes xi-rise { to { transform: translateY(0); } }
+@keyframes xi-line { to { transform: scaleX(1); } }
+@keyframes xi-fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes xi-fade-in { to { opacity: 1; } }
+@keyframes xi-fade-away { from { opacity: 1; } to { opacity: 0; } }
+@keyframes xi-fade-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px); } }
+@keyframes xi-bar-in-top { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+@keyframes xi-bar-in-bottom { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes xi-bar-out-top { from { transform: translateY(0); } to { transform: translateY(-100%); } }
+@keyframes xi-bar-out-bottom { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes xi-arrive {
+  from { opacity: 0; transform: translate3d(0, -28px, 0) scale(1.01); }
+  to { opacity: 1; transform: none; }
+}

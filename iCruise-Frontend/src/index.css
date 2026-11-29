@@ -1,0 +1,337 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: 'Poppins', sans-serif;
+
+    --background: 0 0% 100%;
+    --foreground: 220 20% 20%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 20%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 20%;
+
+    --primary: 224 76% 56%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 220 20% 96%;
+    --secondary-foreground: 220 20% 20%;
+
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 10% 46%;
+
+    --accent: 224 76% 56%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 224 76% 56%;
+
+    --radius: 0.5rem;
+
+    --cruise-blue: 224 76% 56%;
+    --cruise-blue-light: 224 76% 96%;
+    --cruise-text-dark: 220 20% 20%;
+    --cruise-text-muted: 220 10% 50%;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  /* Apply border utility and base body styles */
+  * {
+    @apply border-border;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+}
+
+/* Base layout setup */
+html, body, #root {
+  width: 100%;
+  min-height: 100%;
+}
+
+/* Login/Signup reveal for a logged-in user hovering their (normally hidden) slot */
+@keyframes zoom-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.08); }
+}
+
+.animate-zoom-pulse {
+  animation: zoom-pulse 1s ease-in-out infinite;
+}
+
+/* Shake animation for validation errors */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  15%       { transform: translateX(-6px); }
+  30%       { transform: translateX(6px); }
+  45%       { transform: translateX(-4px); }
+  60%       { transform: translateX(4px); }
+  75%       { transform: translateX(-2px); }
+  90%       { transform: translateX(2px); }
+}
+
+/* Modal entrance: overlay fades in, card pops up slightly */
+@keyframes modal-overlay-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes modal-card-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-modal-overlay {
+  animation: modal-overlay-in 0.18s ease-out both;
+}
+
+.animate-modal-card {
+  animation: modal-card-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Tool badges on the maintenance illustration: pop in after the card, then a
+   single small wiggle so the popup feels alive. */
+@keyframes tool-pop {
+  0%   { opacity: 0; transform: scale(0.4) rotate(-25deg); }
+  60%  { opacity: 1; transform: scale(1.12) rotate(8deg); }
+  75%  { transform: scale(1) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.animate-tool-pop {
+  animation: tool-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: 0.14s;
+}
+
+.animate-tool-pop-late {
+  animation: tool-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: 0.26s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-overlay,
+  .animate-modal-card,
+  .animate-tool-pop,
+  .animate-tool-pop-late {
+    animation: none;
+  }
+}
+
+/* Red wavy underline under a misspelled word, matching the Word / Teams look.
+   Sits on the invisible mirror layer behind the input, so only the decoration
+   is visible under the real text. */
+.spell-mark {
+  text-decoration: underline wavy #EF4444;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+  -webkit-text-decoration: underline wavy #EF4444;
+}
+
+/* Hero heading: a ship sails left → right behind "Discover Egypt by Cruise",
+   bobbing on the swell, changing colour on every crossing. */
+/* `left` (not translateX) so the distance is the heading's width, not the
+   ship's own width. 0 → 100% keeps it inside the wording: it sails in at the
+   first letter and is clipped away past the last one. */
+@keyframes hero-ship-sail {
+  from { left: 0%; }
+  to   { left: 100%; }
+}
+
+@keyframes hero-ship-bob {
+  0%, 100% { transform: translateY(-3px) rotate(-2deg); }
+  50%      { transform: translateY(3px) rotate(2deg); }
+}
+
+/* step-end holds each colour for a whole crossing instead of blending */
+@keyframes hero-ship-colour {
+  0%   { color: #FFFFFF; }
+  20%  { color: #2EC4B6; }
+  40%  { color: #FFD166; }
+  60%  { color: #9AD5FF; }
+  80%  { color: #FFB4A2; }
+  100% { color: #FFFFFF; }
+}
+
+.hero-ship-track {
+  animation: hero-ship-sail 16s linear infinite,
+             hero-ship-colour 80s step-end infinite; /* 5 crossings, 5 colours */
+}
+
+.hero-ship-bob {
+  animation: hero-ship-bob 3.2s ease-in-out infinite;
+}
+
+/* The wake inherits the hull colour through currentColor */
+.hero-ship-wake {
+  background: linear-gradient(to left, currentColor, transparent);
+}
+
+/* Sailing over white letters: a soft dark shadow plus a colour glow keeps the
+   hull crisp against them instead of dissolving into the text. */
+.hero-ship-glow {
+  filter:
+    drop-shadow(0 1px 2px rgba(3, 27, 56, 0.55))
+    drop-shadow(0 0 10px currentColor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ship-track,
+  .hero-ship-bob {
+    animation: none;
+  }
+  .hero-ship-track { opacity: 0; }
+}
+
+/* Hero WhatsApp / SeShat buttons: phones and tablets (Android and iOS — any
+   touch screen, so landscape iPads too) can't hover for the tooltip, so the
+   name sits under each icon instead, slowly fading out and back in. */
+.hero-fab-label {
+  display: none;
+}
+
+@keyframes hero-fab-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+@media (hover: none), (max-width: 1023px) {
+  .hero-fab-label {
+    display: block;
+    animation: hero-fab-blink 2.4s ease-in-out infinite;
+  }
+  .hero-fab-tip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fab-label {
+    animation: none;
+  }
+}
+
+/* No page scrolls sideways — phone, tablet or desktop (Android and iOS
+   alike). Anything wider than the screen is clipped instead of letting the
+   whole page slide, which also kept full-screen popups (logout, alerts…) off
+   centre on phones. `clip` doesn't turn the body into a scroll box, so sticky
+   headers keep working; `hidden` on html covers browsers without `clip`.
+   Wide tables still scroll inside their own containers. */
+html {
+  overflow-x: hidden;
+}
+body {
+  overflow-x: clip;
+}
+
+/* Scrollbar that's invisible until the cursor is over the scrollable area —
+   used on chart overflow containers (bar chart x-scroll, donut legend y-scroll). */
+.hover-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.hover-scroll:hover {
+  scrollbar-color: #3b82f6 transparent;
+}
+.hover-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.hover-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.hover-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+.hover-scroll:hover::-webkit-scrollbar-thumb {
+  background: #3b82f6;
+}
+/* ── Phones & tablets (iOS / Android) ─────────────────────────────────── */
+
+/* iPhone / iPad Safari zooms the page into any form field whose text is under
+   16px when it's tapped, and stays zoomed in. Only iOS Safari knows
+   -webkit-touch-callout, so every other browser keeps the designed sizes. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+/* Popups sized in vh: on phones vh counts the space behind the browser's
+   address / tool bars, so a popup's bottom (its buttons, a chat's message
+   box) could sit under them. dvh is the height actually visible; browsers
+   without it keep the vh sizes. */
+@supports (height: 100dvh) {
+  .max-h-\[50vh\] { max-height: 50dvh; }
+  .max-h-\[75vh\] { max-height: 75dvh; }
+  .max-h-\[85vh\] { max-height: 85dvh; }
+  .max-h-\[90vh\] { max-height: 90dvh; }
+  .max-h-\[92vh\] { max-height: 92dvh; }
+  /* the support chat: 85vh tall on phones only (its sm: size takes over above) */
+  @media (max-width: 639px) {
+    .h-\[85vh\] { height: 85dvh; }
+  }
+}

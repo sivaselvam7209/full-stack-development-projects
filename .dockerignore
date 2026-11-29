@@ -1,0 +1,70 @@
+# ------------------------
+# Frontend
+# ------------------------
+
+iCruise-Frontend/
+node_modules/
+dist/
+
+# ------------------------
+# Git
+# ------------------------
+
+.git
+.gitignore
+
+# ------------------------
+# Python
+# ------------------------
+
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# ------------------------
+# IDE
+# ------------------------
+
+.vscode/
+.idea/
+
+# ------------------------
+# Logs
+# ------------------------
+
+*.log
+
+# ------------------------
+# OS
+# ------------------------
+
+.DS_Store
+Thumbs.db
+
+# ------------------------
+# Cache
+# ------------------------
+
+.pytest_cache/
+.mypy_cache/
+
+# ------------------------
+# Documentation
+# ------------------------
+
+README.md
+
+# ------------------------
+# Docker
+# ------------------------
+
+docker-compose.yml
+
+
+uploads
+media
+# SeShat RAG: generated index and model cache (rebuilt / mounted at runtime)
+rag_data/
+.model-cache/

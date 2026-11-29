@@ -1,0 +1,235 @@
+ 
+name: Docker Compose Deployment
+# iCruise-Egypt
+#
+# Required GitHub Secrets:
+# EC2_SSH_KEY   - Private key of the target EC2 server
+# EC2_HOST       - Public IP / hostname of the target server
+# EC2_USER       - EC2 username
+# ICRUISE_ENV    - Complete .env file content
+on:
+  push:
+    branches:
+      - test
+jobs:
+  deploy:
+    name: Docker Compose Deployment
+    runs-on: ubuntu-latest
+    steps:
+      # ============================================================
+      # STAGE 1: SSH Connection
+      # ============================================================
+      - name: "1. SSH Connection"
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/ec2_key
+          chmod 600 ~/.ssh/ec2_key
+          ssh-keyscan -H "${{ secrets.EC2_HOST }}" \
+            >> ~/.ssh/known_hosts
+          ssh \
+            -i ~/.ssh/ec2_key \
+            ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} \
+            "echo 'SSH connection successful.'"
+          echo
+          echo "Stage 1 completed successfully."
+      # ============================================================
+      # STAGE 2: Checkout
+      # ============================================================
+      - name: "2. Checkout"
+        run: |
+          ssh \
+            -i ~/.ssh/ec2_key \
+            ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << EOF
+            set -e
+            REPO_DIR="\$HOME/iCruise-Egypt"
+            REPO_URL="https://github.com/thestackly/iCruise-Egypt.git"
+            echo "Updating repository..."
+            if [ -d "\$REPO_DIR/.git" ]; then
+              cd "\$REPO_DIR"
+              git fetch origin
+              git reset --hard origin/test
+            else
+              git clone \
+                -b test \
+                "\$REPO_URL" \
+                "\$REPO_DIR"
+              cd "\$REPO_DIR"
+            fi
+            echo
+            echo "Repository updated successfully."
+            echo
+            echo "Current commit:"
+            git rev-parse HEAD
+            echo
+            echo "Copying environment file..."
+            cat > "\$REPO_DIR/.env" << 'ENVEOF'
+          ${{ secrets.ICRUISE_ENV }}
+          ENVEOF
+            chmod 600 "\$REPO_DIR/.env"
+            echo "Environment file configured successfully."
+          EOF
+          echo
+          echo "Stage 2 completed successfully."
+      # ============================================================
+      # STAGE 3: Build
+      # ============================================================
+      - name: "3. Build"
+        run: |
+          ssh \
+            -i ~/.ssh/ec2_key \
+            ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << EOF
+            set -e
+            REPO_DIR="\$HOME/iCruise-Egypt"
+            cd "\$REPO_DIR"
+            echo "Building application images..."
+            docker compose build
+            echo
+            echo "Application images built successfully."
+          EOF
+          echo
+          echo "Stage 3 completed successfully."
+      # ============================================================
+      # STAGE 4: Database Migration
+      # ============================================================
+      - name: "4. Database Migration"
+        run: |
+          ssh \
+            -i ~/.ssh/ec2_key \
+            ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << EOF
+            set -e
+            REPO_DIR="\$HOME/iCruise-Egypt"
+            cd "\$REPO_DIR"
+            echo "Starting PostgreSQL..."
+            docker compose up -d postgres
+            echo
+            echo "Awaiting Healthy PostgreSQL before Migration..."
+            MAX_WAIT=120
+            INTERVAL=5
+            ELAPSED=0
+            while true; do
+              STATUS=\$(docker compose ps \
+                --format '{{.Health}}' postgres)
+              echo "PostgreSQL status: \$STATUS"
+              if [ "\$STATUS" = "healthy" ]; then
+                echo "PostgreSQL is healthy."
+                break
+              fi
+              if [ "\$ELAPSED" -ge "\$MAX_WAIT" ]; then
+                echo
+                echo "========================================"
+                echo "ERROR: PostgreSQL Health Check Failed"
+                echo "========================================"
+                docker compose ps
+                docker compose logs --tail=100 postgres
+                exit 1
+              fi
+              sleep "\$INTERVAL"
+              ELAPSED=\$((ELAPSED + INTERVAL))
+            done
+            echo
+            echo "Running database migration..."
+            docker compose run --rm backend alembic upgrade head
+            echo
+            echo "Database migration completed successfully."
+          EOF
+          echo
+          echo "Stage 3 completed successfully."
+      # ============================================================
+      # STAGE 5: Deploy
+      # ============================================================
+      - name: "5. Deploy"
+        run: |
+          ssh \
+            -i ~/.ssh/ec2_key \
+            ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << EOF
+            set -e
+            REPO_DIR="\$HOME/iCruise-Egypt"
+            cd "\$REPO_DIR"
+            echo "Starting application containers..."
+            docker compose up -d
+            echo
+            echo "Application started successfully."
+            echo
+            echo "Current container status:"
+            docker compose ps
+          EOF
+          echo
+          echo "Stage 5 completed successfully."
+ 
+      # ============================================================
+      # STAGE 6: Health Check and Cleanup
+      # ============================================================
+      - name: "6. Health Check and Cleanup"
+        run: |
+          ssh \
+            -i ~/.ssh/ec2_key \
+            ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << EOF
+            set -e
+            REPO_DIR="\$HOME/iCruise-Egypt"
+            cd "\$REPO_DIR"
+            EXPECTED=3
+            MAX_WAIT=180
+            INTERVAL=5
+            ELAPSED=0
+            # ------------------------------------------------------
+            # Check Container Health
+            # ------------------------------------------------------
+            echo
+            echo "Checking container health..."
+            while true; do
+              HEALTHY=\$(docker compose ps \
+                --format '{{.Health}}' \
+                | grep -c '^healthy$' || true)
+              echo "Healthy containers: \$HEALTHY/\$EXPECTED"
+              if [ "\$HEALTHY" -eq "\$EXPECTED" ]; then
+                echo
+                echo "All 3 containers are healthy."
+                break
+              fi
+              if [ "\$ELAPSED" -ge "\$MAX_WAIT" ]; then
+                echo
+                echo "========================================"
+                echo "ERROR: Deployment Health Check Failed"
+                echo "========================================"
+                docker compose ps
+                echo
+                echo "Container logs:"
+                docker compose logs --tail=100
+                exit 1
+              fi
+              sleep "\$INTERVAL"
+              ELAPSED=\$((ELAPSED + INTERVAL))
+            done
+ 
+            # ------------------------------------------------------
+            # Cleanup
+            # ------------------------------------------------------
+            echo
+            echo "Cleaning up Docker..."
+            docker container prune -f
+            docker image prune -f
+            docker builder prune -f
+            echo
+            echo "Docker cleanup completed."
+            echo
+            echo "Docker disk usage:"
+            docker system df
+ 
+            # ------------------------------------------------------
+            # Final Status
+            # ------------------------------------------------------
+            echo
+            echo "========================================"
+            echo "Deployment Successful"
+            echo "========================================"
+            echo "Application : iCruise-Egypt"
+            echo "Branch      : test"
+            echo "Containers  : 3"
+            echo
+            echo "Final container status:"
+            docker compose ps
+          EOF
+          echo
+          echo "Stage 6 completed successfully."
+ 
+ 
